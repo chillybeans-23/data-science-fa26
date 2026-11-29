@@ -1,7 +1,7 @@
 Regression Case Study: PSAAP II
 ================
-(Your name here)
-2020-
+Arianne Fong
+2026-11-19
 
 - [Grading Rubric](#grading-rubric)
   - [Individual](#individual)
@@ -102,8 +102,6 @@ library(broom)
     ##     bootstrap
 
 ``` r
-knitr::opts_chunk$set(error = TRUE)
-
 ## Helper function to compute uncertainty bounds
 add_uncertainties <- function(data, model, prefix = "pred", ...) {
   df_fit <-
@@ -165,11 +163,87 @@ various locations along the RADIATED SECTION.
 
 ``` r
 ## TODO: Perform your initial checks
+
+df_psaap %>%
+  glimpse()
 ```
+
+    ## Rows: 140
+    ## Columns: 22
+    ## $ x      <dbl> 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.2…
+    ## $ idx    <dbl> 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, …
+    ## $ L      <dbl> 0.1898058, 0.1511218, 0.1693629, 0.1348453, 0.2009348, 0.159982…
+    ## $ W      <dbl> 0.03421154, 0.04636061, 0.03982547, 0.03252195, 0.04407102, 0.0…
+    ## $ U_0    <dbl> 1.859988, 2.232010, 2.037526, 2.445058, 1.697920, 1.964563, 2.3…
+    ## $ N_p    <dbl> 1600067, 2215857, 1707729, 2076161, 1945272, 1822635, 2364952, …
+    ## $ k_f    <dbl> 0.08322124, 0.11122740, 0.08674231, 0.12083851, 0.09041236, 0.0…
+    ## $ T_f    <dbl> 300.1695, 243.2194, 289.8267, 357.6900, 251.8989, 279.8404, 260…
+    ## $ rho_f  <dbl> 1.1627025, 1.1319406, 1.1019925, 1.2267571, 1.4408823, 0.963726…
+    ## $ mu_f   <dbl> 1.519285e-05, 1.840742e-05, 2.177345e-05, 2.230214e-05, 2.28436…
+    ## $ lam_f  <dbl> 0.03158350, 0.02590530, 0.03487354, 0.03700987, 0.03557159, 0.0…
+    ## $ C_fp   <dbl> 1062.3567, 1113.6519, 951.6687, 997.6194, 936.8270, 1223.7923, …
+    ## $ rho_p  <dbl> 8415.812, 10648.082, 10805.811, 10965.876, 7819.270, 7372.629, …
+    ## $ d_p    <dbl> 1.073764e-05, 1.100549e-05, 1.244840e-05, 9.729835e-06, 1.14198…
+    ## $ C_pv   <dbl> 467.6986, 382.8730, 528.5409, 462.5276, 413.8601, 505.5510, 552…
+    ## $ h      <dbl> 6279.242, 4666.593, 6147.515, 4920.612, 6018.550, 5356.113, 529…
+    ## $ I_0    <dbl> 7876978, 6551358, 6121350, 6363488, 8512473, 7011572, 8268366, …
+    ## $ eps_p  <dbl> 0.4426710, 0.3247988, 0.4027115, 0.3890929, 0.4388801, 0.336167…
+    ## $ avg_q  <dbl> 689522.7, 684218.2, 619206.2, 1070186.0, 577245.1, 648248.9, 70…
+    ## $ avg_T  <dbl> 485.0239, 291.3887, 401.6959, 447.3889, 392.5981, 401.3814, 360…
+    ## $ rms_T  <dbl> 7.613507, 4.185764, 5.612525, 4.475737, 6.945722, 7.579457, 4.1…
+    ## $ T_norm <dbl> 0.6158335, 0.1980487, 0.3859864, 0.2507726, 0.5585543, 0.434322…
+
+``` r
+df_psaap %>%
+  summary()
+```
+
+    ##        x               idx           L                W          
+    ##  Min.   :0.2500   Min.   : 1   Min.   :0.1292   Min.   :0.03198  
+    ##  1st Qu.:0.4375   1st Qu.: 9   1st Qu.:0.1448   1st Qu.:0.03539  
+    ##  Median :0.6250   Median :18   Median :0.1623   Median :0.03983  
+    ##  Mean   :0.6250   Mean   :18   Mean   :0.1631   Mean   :0.04022  
+    ##  3rd Qu.:0.8125   3rd Qu.:27   3rd Qu.:0.1819   3rd Qu.:0.04482  
+    ##  Max.   :1.0000   Max.   :35   Max.   :0.2009   Max.   :0.04960  
+    ##       U_0             N_p               k_f               T_f       
+    ##  Min.   :1.667   Min.   :1527347   Min.   :0.07954   Min.   :241.9  
+    ##  1st Qu.:1.846   1st Qu.:1707729   1st Qu.:0.08674   1st Qu.:262.3  
+    ##  Median :2.075   Median :1909414   Median :0.09822   Median :291.4  
+    ##  Mean   :2.094   Mean   :1929614   Mean   :0.09964   Mean   :298.3  
+    ##  3rd Qu.:2.340   3rd Qu.:2154872   3rd Qu.:0.11123   3rd Qu.:331.7  
+    ##  Max.   :2.583   Max.   :2387055   Max.   :0.12360   Max.   :370.5  
+    ##      rho_f             mu_f               lam_f              C_fp       
+    ##  Min.   :0.9637   Min.   :1.519e-05   Min.   :0.02393   Min.   : 813.2  
+    ##  1st Qu.:1.0728   1st Qu.:1.672e-05   1st Qu.:0.02642   1st Qu.: 922.2  
+    ##  Median :1.1943   Median :1.893e-05   Median :0.02976   Median :1013.4  
+    ##  Mean   :1.2059   Mean   :1.902e-05   Mean   :0.03033   Mean   :1025.0  
+    ##  3rd Qu.:1.3358   3rd Qu.:2.126e-05   3rd Qu.:0.03352   3rd Qu.:1131.3  
+    ##  Max.   :1.4871   Max.   :2.340e-05   Max.   :0.03762   Max.   :1262.9  
+    ##      rho_p            d_p                 C_pv             h       
+    ##  Min.   : 7159   Min.   :8.497e-06   Min.   :362.2   Min.   :4569  
+    ##  1st Qu.: 8053   1st Qu.:9.493e-06   1st Qu.:413.9   1st Qu.:5134  
+    ##  Median : 9058   Median :1.061e-05   Median :462.5   Median :5830  
+    ##  Mean   : 9144   Mean   :1.068e-05   Mean   :464.8   Mean   :5820  
+    ##  3rd Qu.:10339   3rd Qu.:1.185e-05   3rd Qu.:516.9   3rd Qu.:6414  
+    ##  Max.   :11128   Max.   :1.308e-05   Max.   :565.0   Max.   :7056  
+    ##       I_0              eps_p            avg_q             avg_T      
+    ##  Min.   :5664363   Min.   :0.3193   Min.   : 335025   Min.   :291.4  
+    ##  1st Qu.:6363488   1st Qu.:0.3540   1st Qu.: 619232   1st Qu.:423.0  
+    ##  Median :6943899   Median :0.3958   Median : 689560   Median :491.3  
+    ##  Mean   :7095833   Mean   :0.4018   Mean   : 777490   Mean   :513.0  
+    ##  3rd Qu.:7953745   3rd Qu.:0.4427   3rd Qu.: 978892   3rd Qu.:582.3  
+    ##  Max.   :8849196   Max.   :0.4950   Max.   :1498542   Max.   :938.2  
+    ##      rms_T           T_norm      
+    ##  Min.   :3.387   Min.   :0.1215  
+    ##  1st Qu.:4.937   1st Qu.:0.3889  
+    ##  Median :5.698   Median :0.6328  
+    ##  Mean   :5.961   Mean   :0.7360  
+    ##  3rd Qu.:6.948   3rd Qu.:0.9795  
+    ##  Max.   :9.254   Max.   :2.2840
 
 **Observations**:
 
-- (Take notes here!)
+- All variables are numbers, and there are a lot of variables!
 
 The important variables in this dataset are:
 
@@ -210,7 +284,14 @@ of fluid, for different experimental settings (e.g. different dimensions
 ## TODO: Visualize the data in df_psaap with T_norm against x;
 ##       design your visual to handle the multiple simulations,
 ##       each identified by different values of idx
+
+# facet by idx, T_norm vs. x
+df_psaap %>%
+  ggplot(aes(x, T_norm, colour = idx)) +
+  geom_jitter(width = 0.03)
 ```
+
+![](c11-psaap-assignment_files/figure-gfm/q2-task-1.png)<!-- -->
 
 ## Modeling
 
@@ -255,21 +336,63 @@ fit_nonphysical <-
 
 ## TODO: Compute a measure of accuracy for each fit above;
 ##       compare their relative performance
+
+mse(fit_baseline, df_train)
 ```
+
+    ## [1] 0.1515338
+
+``` r
+rsquare(fit_baseline, df_train)
+```
+
+    ## [1] 0.3483764
+
+``` r
+mse(fit_cheat, df_train)
+```
+
+    ## [1] 0.05194415
+
+``` r
+rsquare(fit_cheat, df_train)
+```
+
+    ## [1] 0.7766305
+
+``` r
+mse(fit_nonphysical, df_train)
+```
+
+    ## [1] 0.2322454
+
+``` r
+rsquare(fit_nonphysical, df_train)
+```
+
+    ## [1] 0.001301518
 
 **Observations**:
 
 - Which model is *most accurate*? Which is *least accurate*?
-  - (Your response here)
+  - fit_cheat is most accurate because compared to the other models, it
+    has the lowest mean squared error (0.0519) and the highest
+    R<sup>2</sup> (0.777). The least accurate is fit_nonphysical because
+    it has the highest mean squared error (0.232) and the lowest
+    R<sup>2</sup> (0.0013).
 - What *Category* of variable is `avg_T`? Why is it such an effective
   predictor?
-  - (Your response here)
+  - avg_t is an effective predictor of T_norm because it’s an input for
+    calculating T_norm (`T_norm = (avg_T - T_f) / T_f).`
 - Would we have access to `avg_T` if we were trying to predict a *new*
   value of `T_norm`? Is `avg_T` a valid predictor?
-  - (Your response here)
+  - We wouldn’t have access to avg_T if we were trying to predict a new
+    value of T_norm (if we have avg_T and T_f, we can calculate T_norm),
+    this avg_T is not a valid predictor.
 - What *Category* of variable is `idx`? Does it have any physical
   meaning?
-  - (Your response here)
+  - idx is metadata for the simulation run and thus does not have any
+    physical meaning.
 
 ### **q4** Interpret this model
 
@@ -283,31 +406,72 @@ fitting. So `T_norm ~ . - x` would fit on all columns *except* `x`.
 fit_q4 <- 
   df_train %>% 
   lm(formula = T_norm ~ . - idx - avg_q - avg_T - rms_T)
+
 ## TODO: Use some of the functions we learned in e-model01 through e-model03
+fit_q4
 ```
+
+    ## 
+    ## Call:
+    ## lm(formula = T_norm ~ . - idx - avg_q - avg_T - rms_T, data = .)
+    ## 
+    ## Coefficients:
+    ## (Intercept)            x            L            W          U_0          N_p  
+    ##  -3.033e-03    1.018e+00    3.961e+00   -3.715e+01   -3.257e-01    2.723e-07  
+    ##         k_f          T_f        rho_f         mu_f        lam_f         C_fp  
+    ##   2.547e+00   -3.791e-04   -5.616e-01   -8.254e+03   -4.679e+00   -6.592e-04  
+    ##       rho_p          d_p         C_pv            h          I_0        eps_p  
+    ##   5.640e-06    1.236e+05   -7.243e-04    1.407e-06    1.600e-07    1.107e+00
+
+``` r
+df_train %>%
+  summarize(
+    sd_x = sd(x),
+    sd_T_f = sd(T_f)
+  )
+```
+
+    ## # A tibble: 1 × 2
+    ##    sd_x sd_T_f
+    ##   <dbl>  <dbl>
+    ## 1 0.281   39.8
 
 **Observations**:
 
 - Which columns are excluded in the model formula above? What categories
   do these belong to? Why are these important quantities to leave out of
   the model?
-  - (Your response here)
+  - idx, avg_q, avg_T and rms_T are excluded from the model because
+    they’re in the categories of output and metadata. Metadata should be
+    excluded because it’s not something physical in the model. Output
+    should be excluded because T_norm is derived from them. Also the
+    point of having a model is so that you don’t need to have the output
+    values to determine the quantity of interest.
 - Which inputs are *statistically significant*, according to the model?
-  - (Your response here)
+  - All of them: x, L, W, U_0, N_p, k_f, T_f, rho_f, mu_f, lam_f, C_fp,
+    rho_p, d_p, C_pv, h, I_0 and eps_p
 - What is the regression coefficient for `x`? What about the regression
   coefficient for `T_f`?
-  - (Your response here)
+  - regression coefficient for x = 1.018, regression coefficient for T_f
+    = -3.791e-04
 - What is the standard deviation of `x` in `df_psaap`? What about the
   standard deviation of `T_f`?
-  - (Your response here)
+  - standard deviation of x = 0.28, standard deviation of T_f = 39.8
 - How do these standard deviations relate to the regression coefficients
   for `x` and `T_f`?
-  - (Your response here)
+  - Regression coefficients tell you how much the quantity of interest
+    (T_norm) is affected by the input variables. A regression
+    coefficient that’s larger in magnitude means that there is a
+    stronger relationship between the input variable and the quantity of
+    interest. Because the standard deviation of T_f is so large, the
+    relationship between T_f and T_norm isn’t strong, and thus the
+    regression coefficient is small in magnitude.
 - Note that literally *all* of the inputs above have *some* effect on
   the output `T_norm`; so they are all “significant” in that sense. What
   does this tell us about the limitations of statistical significance
   for interpreting regression coefficients?
-  - (Your response here)
+  - statistical significance doesn’t tell you which regression
+    coefficients to include in your model.
 
 ## Contrasting CI and PI
 
@@ -453,13 +617,17 @@ bind_rows(
 
 - Which model tends to be more accurate? How can you tell from this
   predicted-vs-actual plot?
-  - (Your response here)
+  - the q4 model tends to be more accurate because the prediction
+    interval for each observation seem to overlap more with the diagonal
+    line, showing that the true value of T_norm is captured within the
+    prediction interval.
 - Which model tends to be *more confident* in its predictions? Put
   differently, which model has *narrower prediction intervals*?
-  - (Your response here)
+  - model q4 has narrower prediction intervals, showing that it’s more
+    confident in its predictions
 - How many predictors does the `fit_simple` model need in order to make
   a prediction? What about your model `fit_q4`?
-  - (Your response here)
+  - fit_simple uses 1 predictor (x), and fit_q4 uses 17 predictors.
 
 Based on these results, you might be tempted to always throw every
 reasonable variable into the model. For some cases, that might be the
@@ -521,26 +689,68 @@ pr_level <- 0.8
 #        use the validation data to check your uncertainty estimates, and 
 #        make a recommendation on a *dependable range* of values for T_norm
 #        at the point `df_design`
-fit_q6 <- NA
+
+# fit the model. input the variables they can control
+fit_q6 <- 
+  df_train %>%
+    lm(
+    data = .,               # Data for fit
+    formula = T_norm ~ x + L + W + U_0 # Formula for fit
+  )
+
+# compute uncertainty bounds with add_uncertainties <- function(data, model, prefix = "pred", ...)
+df_q6_pi <- df_train %>%
+  add_uncertainties(
+    fit_q6, interval = "prediction", prefix = "pi", level = pr_level
+    ) %>%
+  select(T_norm, pi_lwr, pi_fit, pi_upr) %>%
+  mutate(model = "q6")
+
+# validation data
+mse(fit_q6, df_validate)
 ```
+
+    ## [1] 0.04932746
+
+``` r
+df_q6_pi %>%
+  summarize(
+    coverage = mean(pi_lwr <= T_norm & T_norm <= pi_upr),
+    mean_pi_lwr = mean(pi_lwr),
+    mean_pi_upr = mean(pi_upr)
+            )
+```
+
+    ## # A tibble: 1 × 3
+    ##   coverage mean_pi_lwr mean_pi_upr
+    ##      <dbl>       <dbl>       <dbl>
+    ## 1    0.825       0.387        1.16
 
 **Recommendation**:
 
 - How much do you trust your model? Why?
-  - (Your response here)
+  - I sort of trust my model. My trust in my model is based on the
+    magnitude of their regression coefficients. Their magnitudes are in
+    the larger half, but there are some other predictors I would want to
+    include for greater trust in my model, such as d_p, mu_f, and k_f
+    because their coefficients are larger than the coefficients for the
+    predictors that were included in my model.
 - What kind of interval—confidence or prediction—would you use for this
   task, and why?
-  - (Your response here)
+  - I would use a prediction interval because they’re trying to predict
+    T_norm for a future single prototype.
 - What fraction of validation cases lie within the intervals you
   predict? (NB. Make sure to calculate your intervals *based on the
   validation data*; don’t just use one single interval!) How does this
   compare with `pr_level`?
-  - (Your response here)
+  - 0.825/1 validation cases lie within the prediction interval. This is
+    better than pr_level by 2.5%
 - What interval for `T_norm` would you recommend the design team to plan
   around?
-  - (Your response here)
+  - I would recommend the design team to plan around 0.3865869 \<=
+    T_norm \<= 1.157623.
 - Are there any other recommendations you would provide?
-  - (Your response here)
+  - Consider varying other inputs such as d_p, mu_f, and k_f if possible
 
 *Bonus*: One way you could take this analysis further is to recommend
 which other variables the design team should tightly control. You could

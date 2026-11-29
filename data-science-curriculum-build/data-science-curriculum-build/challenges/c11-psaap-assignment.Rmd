@@ -1,7 +1,7 @@
 ---
 title: "Regression Case Study: PSAAP II"
-author: "(Your name here)"
-date: 2020-
+author: "Arianne Fong"
+date: 2026-11-19
 output:
   github_document:
     toc: true
@@ -22,7 +22,7 @@ Unlike exercises, **challenges will be graded**. The following rubrics define ho
 <!-- ------------------------- -->
 
 | Category | Needs Improvement | Satisfactory |
-|------------------|-----------------------------|-------------------------|
+|------------------------|------------------------|------------------------|
 | Effort | Some task **q**'s left unattempted | All task **q**'s attempted |
 | Observed | Did not document observations, or observations incorrect | Documented correct observations based on analysis |
 | Supported | Some observations not clearly supported by analysis | All observations clearly supported by analysis (table, graph, etc.) |
@@ -40,7 +40,6 @@ Make sure to commit both the challenge report (`report.md` file) and supporting 
 library(tidyverse)
 library(modelr)
 library(broom)
-knitr::opts_chunk$set(error = TRUE)
 
 ## Helper function to compute uncertainty bounds
 add_uncertainties <- function(data, model, prefix = "pred", ...) {
@@ -75,11 +74,17 @@ df_psaap <- read_csv(filename_psaap)
 
 ```{r q1-task}
 ## TODO: Perform your initial checks
+
+df_psaap %>%
+  glimpse()
+
+df_psaap %>%
+  summary()
 ```
 
 **Observations**:
 
-- (Take notes here!)
+- All variables are numbers, and there are a lot of variables!
 
 The important variables in this dataset are:
 
@@ -116,6 +121,11 @@ The primary output of interest is `T_norm = (avg_T - T_f) / T_f`, the normalized
 ## TODO: Visualize the data in df_psaap with T_norm against x;
 ##       design your visual to handle the multiple simulations,
 ##       each identified by different values of idx
+
+# facet by idx, T_norm vs. x
+df_psaap %>%
+  ggplot(aes(x, T_norm, colour = idx)) +
+  geom_jitter(width = 0.03)
 ```
 
 ## Modeling
@@ -152,18 +162,27 @@ fit_nonphysical <-
 
 ## TODO: Compute a measure of accuracy for each fit above;
 ##       compare their relative performance
+
+mse(fit_baseline, df_train)
+rsquare(fit_baseline, df_train)
+
+mse(fit_cheat, df_train)
+rsquare(fit_cheat, df_train)
+
+mse(fit_nonphysical, df_train)
+rsquare(fit_nonphysical, df_train)
 ```
 
 **Observations**:
 
 - Which model is *most accurate*? Which is *least accurate*?
-  - (Your response here)
+  - fit_cheat is most accurate because compared to the other models, it has the lowest mean squared error (0.0519) and the highest R^2^ (0.777). The least accurate is fit_nonphysical because it has the highest mean squared error (0.232) and the lowest R^2^ (0.0013).
 - What *Category* of variable is `avg_T`? Why is it such an effective predictor?
-  - (Your response here)
+  - avg_t is an effective predictor of T_norm because it's an input for calculating T_norm (`T_norm = (avg_T - T_f) / T_f).`
 - Would we have access to `avg_T` if we were trying to predict a *new* value of `T_norm`? Is `avg_T` a valid predictor?
-  - (Your response here)
+  - We wouldn't have access to avg_T if we were trying to predict a new value of T_norm (if we have avg_T and T_f, we can calculate T_norm), this avg_T is not a valid predictor.
 - What *Category* of variable is `idx`? Does it have any physical meaning?
-  - (Your response here)
+  - idx is metadata for the simulation run and thus does not have any physical meaning.
 
 ### **q4** Interpret this model
 
@@ -176,23 +195,31 @@ Interpret the following model by answering the questions below.
 fit_q4 <- 
   df_train %>% 
   lm(formula = T_norm ~ . - idx - avg_q - avg_T - rms_T)
+
 ## TODO: Use some of the functions we learned in e-model01 through e-model03
+fit_q4
+
+df_train %>%
+  summarize(
+    sd_x = sd(x),
+    sd_T_f = sd(T_f)
+  )
 ```
 
 **Observations**:
 
 - Which columns are excluded in the model formula above? What categories do these belong to? Why are these important quantities to leave out of the model?
-  - (Your response here)
+  - idx, avg_q, avg_T and rms_T are excluded from the model because they're in the categories of output and metadata. Metadata should be excluded because it's not something physical in the model. Output should be excluded because T_norm is derived from them. Also the point of having a model is so that you don't need to have the output values to determine the quantity of interest.
 - Which inputs are *statistically significant*, according to the model?
-  - (Your response here)
+  - All of them: x, L, W, U_0, N_p, k_f, T_f, rho_f, mu_f, lam_f, C_fp, rho_p, d_p, C_pv, h, I_0 and eps_p
 - What is the regression coefficient for `x`? What about the regression coefficient for `T_f`?
-  - (Your response here)
+  - regression coefficient for x = 1.018, regression coefficient for T_f = -3.791e-04
 - What is the standard deviation of `x` in `df_psaap`? What about the standard deviation of `T_f`?
-  - (Your response here)
+  - standard deviation of x = 0.28, standard deviation of T_f = 39.8
 - How do these standard deviations relate to the regression coefficients for `x` and `T_f`?
-  - (Your response here)
+  - Regression coefficients tell you how much the quantity of interest (T_norm) is affected by the input variables. A regression coefficient that's larger in magnitude means that there is a stronger relationship between the input variable and the quantity of interest. Because the standard deviation of T_f is so large, the relationship between T_f and T_norm isn't strong, and thus the regression coefficient is small in magnitude.
 - Note that literally *all* of the inputs above have *some* effect on the output `T_norm`; so they are all "significant" in that sense. What does this tell us about the limitations of statistical significance for interpreting regression coefficients?
-  - (Your response here)
+  - statistical significance doesn't tell you which regression coefficients to include in your model.
 
 ## Contrasting CI and PI
 
@@ -300,11 +327,11 @@ bind_rows(
 **Observations**:
 
 - Which model tends to be more accurate? How can you tell from this predicted-vs-actual plot?
-  - (Your response here)
+  - the q4 model tends to be more accurate because the prediction interval for each observation seem to overlap more with the diagonal line, showing that the true value of T_norm is captured within the prediction interval.
 - Which model tends to be *more confident* in its predictions? Put differently, which model has *narrower prediction intervals*?
-  - (Your response here)
+  - model q4 has narrower prediction intervals, showing that it's more confident in its predictions
 - How many predictors does the `fit_simple` model need in order to make a prediction? What about your model `fit_q4`?
-  - (Your response here)
+  - fit_simple uses 1 predictor (x), and fit_q4 uses 17 predictors.
 
 Based on these results, you might be tempted to always throw every reasonable variable into the model. For some cases, that might be the best choice. However, some variables might be *outside our control*; for example, variables involving human behavior cannot be fully under our control. Other variables may be *too difficult to measure*; for example, it is *in theory* possible to predict the strength of a component by having detailed knowledge of its microstructure. However, it is *patently infeasible* to do a detailed study of *every single component* that gets used in an airplane.
 
@@ -339,22 +366,46 @@ pr_level <- 0.8
 #        use the validation data to check your uncertainty estimates, and 
 #        make a recommendation on a *dependable range* of values for T_norm
 #        at the point `df_design`
-fit_q6 <- NA
 
+# fit the model. input the variables they can control
+fit_q6 <- 
+  df_train %>%
+    lm(
+    data = .,               # Data for fit
+    formula = T_norm ~ x + L + W + U_0 # Formula for fit
+  )
+
+# compute uncertainty bounds with add_uncertainties <- function(data, model, prefix = "pred", ...)
+df_q6_pi <- df_train %>%
+  add_uncertainties(
+    fit_q6, interval = "prediction", prefix = "pi", level = pr_level
+    ) %>%
+  select(T_norm, pi_lwr, pi_fit, pi_upr) %>%
+  mutate(model = "q6")
+
+# validation data
+mse(fit_q6, df_validate)
+
+df_q6_pi %>%
+  summarize(
+    coverage = mean(pi_lwr <= T_norm & T_norm <= pi_upr),
+    mean_pi_lwr = mean(pi_lwr),
+    mean_pi_upr = mean(pi_upr)
+            )
 ```
 
 **Recommendation**:
 
 - How much do you trust your model? Why?
-  - (Your response here)
+  - I sort of trust my model. My trust in my model is based on the magnitude of their regression coefficients. Their magnitudes are in the larger half, but there are some other predictors I would want to include for greater trust in my model, such as d_p, mu_f, and k_f because their coefficients are larger than the coefficients for the predictors that were included in my model.
 - What kind of interval---confidence or prediction---would you use for this task, and why?
-  - (Your response here)
+  - I would use a prediction interval because they're trying to predict T_norm for a future single prototype.
 - What fraction of validation cases lie within the intervals you predict? (NB. Make sure to calculate your intervals *based on the validation data*; don't just use one single interval!) How does this compare with `pr_level`?
-  - (Your response here)
+  - 0.825/1 validation cases lie within the prediction interval. This is better than pr_level by 2.5%
 - What interval for `T_norm` would you recommend the design team to plan around?
-  - (Your response here)
+  - I would recommend the design team to plan around 0.3865869 \<= T_norm \<= 1.157623.
 - Are there any other recommendations you would provide?
-  - (Your response here)
+  - Consider varying other inputs such as d_p, mu_f, and k_f if possible
 
 *Bonus*: One way you could take this analysis further is to recommend which other variables the design team should tightly control. You could do this by fixing values in `df_design` and adding them to the model. An exercise you could carry out would be to systematically test the variables to see which ones the design team should more tightly control.
 
