@@ -161,9 +161,8 @@ count are exactly the same, but the mean velocity is slightly different
 (maximum of +/- 2 km/s off)
 
 Why might your table differ from Michelson’s? - I think the mean
-velocity might differ because the tools they used for calculating means
-of numbers is less precise than what we have now, thus, Michelson’s
-table is rounded to the 10s place.
+velocity might differ because Michelson’s table is rounded to the 10s
+place, whereas mine is not rounded.
 
 The `Velocity` values in the dataset are the speed of light *in air*;
 Michelson introduced a couple of adjustments to estimate the speed of
@@ -314,8 +313,12 @@ df_q2 %>%
   )
 ```
 
-    ## `summarise()` has grouped output by 'Date'. You can override using the
-    ## `.groups` argument.
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by Date and source.
+    ## ℹ Output is grouped by Date.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(Date, source))` for per-operation grouping
+    ##   (`?dplyr::dplyr_by`) instead.
 
 ![](c02-michelson-assignment_files/figure-gfm/q4-cf-real-simulated-1.png)<!-- -->
 
@@ -324,8 +327,8 @@ and lower control limits (UCL and LCL) are similar across both plots.
 The overall shape of the grey line showing the mean for each day also
 has a similar shape across both plots.
 
-Differences - The data points for the simulated data generally vary more
-across one day than the real data.
+Differences - The simulated data varies more than the real data on the
+specific dates of: June 14, June 17, June 20, June 23, and June 27.
 
 ### **q5** You have access to a few other variables. Construct a **at least three** visualizations of `VelocityVacuum` against these other factors. Are there other patterns in the data that might help explain the difference between Michelson’s estimate and `LIGHTSPEED_VACUUM`?
 
@@ -333,7 +336,8 @@ date, distinctness (3 is best quality), temp, velocityvacuum
 
 ``` r
 df_q2 %>%
-  ggplot(mapping = aes(
+  ggplot(
+    mapping = aes(
     y = VelocityVacuum,
     x = Temp
   )) +
@@ -344,7 +348,8 @@ df_q2 %>%
 
 ``` r
 df_q2 %>%
-  ggplot(mapping = aes(
+  ggplot(
+    mapping = aes(
     y = VelocityVacuum,
     x = Date,
     colour = Distinctness
@@ -356,7 +361,8 @@ df_q2 %>%
 
 ``` r
 df_q2 %>%
-  ggplot(mapping = aes(
+  ggplot(
+    mapping = aes(
     y = VelocityVacuum,
     x = Distinctness
   )) +

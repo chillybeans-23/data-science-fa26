@@ -1,7 +1,7 @@
 ---
 title: "Michelson Speed-of-light Measurements"
-author: "(Your name here)"
-date: 2020-
+author: "Arianne"
+date: 2026-09-14
 output: 
   github_document:
     toc: true
@@ -14,17 +14,20 @@ prerequisites:
 *Reading*: [Experimental Determination of the Velocity of Light](https://play.google.com/books/reader?id=343nAAAAMAAJ&hl=en&pg=GBS.PA115) (Optional)
 
 <!-- include-rubric -->
+
 # Grading Rubric
+
 <!-- -------------------------------------------------- -->
 
 Unlike exercises, **challenges will be graded**. The following rubrics define how you will be graded, both on an individual and team basis.
 
 ## Individual
+
 <!-- ------------------------- -->
 
 | Category | Needs Improvement | Satisfactory |
-|----------|----------------|--------------|
-| Effort | Some task __q__'s left unattempted | All task __q__'s attempted |
+|------------------|-----------------------------|-------------------------|
+| Effort | Some task **q**'s left unattempted | All task **q**'s attempted |
 | Observed | Did not document observations, or observations incorrect | Documented correct observations based on analysis |
 | Supported | Some observations not clearly supported by analysis | All observations clearly supported by analysis (table, graph, etc.) |
 | Assessed | Observations include claims not supported by the data, or reflect a level of certainty not warranted by the data | Observations are appropriately qualified by the quality & relevance of the data and (in)conclusiveness of the support |
@@ -32,10 +35,10 @@ Unlike exercises, **challenges will be graded**. The following rubrics define ho
 | Code Styled | Violations of the [style guide](https://style.tidyverse.org/) hinder readability | Code sufficiently close to the [style guide](https://style.tidyverse.org/) |
 
 ## Submission
+
 <!-- ------------------------- -->
 
 Make sure to commit both the challenge report (`report.md` file) and supporting files (`report_files/` folder) when you are done! Then submit a link to Canvas. **Your Challenge submission is not complete without all files uploaded to GitHub.**
-
 
 ```{r message=FALSE, warning=FALSE}
 # Libraries
@@ -75,79 +78,68 @@ df_michelson %>% glimpse()
 - `Temp`: Ambient temperature (Fahrenheit)
 - `Velocity`: Measured speed of light (km / s)
 
-### __q1__ Re-create the following table (from Michelson (1880), pg. 139) using `df_michelson` and `dplyr`. Note that your values *will not* match those of Michelson *exactly*; why might this be?
+### **q1** Re-create the following table (from Michelson (1880), pg. 139) using `df_michelson` and `dplyr`. Note that your values *will not* match those of Michelson *exactly*; why might this be?
 
-| Distinctness | n  | MeanVelocity |
-|--------------|----|----------|
-|            3 | 46 |   299860 |
-|            2 | 39 |   299860 |
-|            1 | 15 |   299810 |
+| Distinctness | n   | MeanVelocity |
+|--------------|-----|--------------|
+| 3            | 46  | 299860       |
+| 2            | 39  | 299860       |
+| 1            | 15  | 299810       |
 
 ```{r q1-task}
 ## TODO: Compute summaries
-df_q1 <- NA
+df_q1 <- df_michelson %>%
+  group_by(Distinctness) %>% 
+  summarize(n = n(),
+    MeanVelocity = mean(Velocity)
+    )
 df_q1 %>%
   arrange(desc(Distinctness)) %>%
   knitr::kable()
 ```
 
-**Observations**:
-- Write your observations here!
-  - (Your response here)
-- Why might your table differ from Michelson's?
-  - (Your response here)
+**Observations**: - Write your observations here! - The distinctness and count are exactly the same, but the mean velocity is slightly different (maximum of +/- 2 km/s off)
 
-The `Velocity` values in the dataset are the speed of light *in air*; Michelson
-introduced a couple of adjustments to estimate the speed of light in a vacuum.
-In total, he added $+92$ km/s to his mean estimate for `VelocityVacuum` (from
-Michelson (1880), pg. 141). While the following isn't fully rigorous ($+92$ km/s
-is based on the mean temperature), we'll simply apply this correction to all the
-observations in the dataset.
+Why might your table differ from Michelson's? - I think the mean velocity might differ because Michelson's table is rounded to the 10s place, whereas mine is not rounded.
 
-### __q2__ Create a new variable `VelocityVacuum` with the $+92$ km/s adjustment to `Velocity`. Assign this new dataframe to `df_q2`.
+The `Velocity` values in the dataset are the speed of light *in air*; Michelson introduced a couple of adjustments to estimate the speed of light in a vacuum. In total, he added $+92$ km/s to his mean estimate for `VelocityVacuum` (from Michelson (1880), pg. 141). While the following isn't fully rigorous ($+92$ km/s is based on the mean temperature), we'll simply apply this correction to all the observations in the dataset.
+
+### **q2** Create a new variable `VelocityVacuum` with the $+92$ km/s adjustment to `Velocity`. Assign this new dataframe to `df_q2`.
 
 ```{r q2-task}
 ## TODO: Adjust the data, assign to df_q2
-df_q2 <- NA
+df_q2 <- df_michelson %>%
+  mutate('VelocityVacuum' = Velocity + 92)
 
 df_q2
 ```
 
-As part of his study, Michelson assessed the various potential sources of error,
-and provided his best-guess for the error in his speed-of-light estimate. These
-values are provided in `LIGHTSPEED_MICHELSON`---his nominal estimate---and
-`LIGHTSPEED_PM`---plus/minus bounds on his estimate. Put differently, Michelson
-believed the true value of the speed-of-light probably lay between
-`LIGHTSPEED_MICHELSON - LIGHTSPEED_PM` and `LIGHTSPEED_MICHELSON +
-LIGHTSPEED_PM`.
+As part of his study, Michelson assessed the various potential sources of error, and provided his best-guess for the error in his speed-of-light estimate. These values are provided in `LIGHTSPEED_MICHELSON`---his nominal estimate---and `LIGHTSPEED_PM`---plus/minus bounds on his estimate. Put differently, Michelson believed the true value of the speed-of-light probably lay between `LIGHTSPEED_MICHELSON - LIGHTSPEED_PM` and `LIGHTSPEED_MICHELSON + LIGHTSPEED_PM`.
 
 Let's introduce some terminology:[2]
 
-- **Error** is the difference between a true value and an estimate of that
-  value; for instance `LIGHTSPEED_VACUUM - LIGHTSPEED_MICHELSON`.
+- **Error** is the difference between a true value and an estimate of that value; for instance `LIGHTSPEED_VACUUM - LIGHTSPEED_MICHELSON`.
 - **Uncertainty** is an analyst's *assessment* of the error.
 
-Since a "true" value is often not known in practice, one generally does not know
-the error. The best they can do is quantify their degree of uncertainty. We will
-learn some means of quantifying uncertainty in this class, but for many real
-problems uncertainty includes some amount of human judgment.[2]
+Since a "true" value is often not known in practice, one generally does not know the error. The best they can do is quantify their degree of uncertainty. We will learn some means of quantifying uncertainty in this class, but for many real problems uncertainty includes some amount of human judgment.[2]
 
-### __q3__ Compare Michelson's speed of light estimate against the modern speed of light value. Is Michelson's estimate of the error (his uncertainty) greater or less than the true error?
+### **q3** Compare Michelson's speed of light estimate against the modern speed of light value. Is Michelson's estimate of the error (his uncertainty) greater or less than the true error?
 
 ```{r q3-task}
 ## TODO: Compare Michelson's estimate and error against the true value
 ## Your code here!
+MICHELSON_ERROR = LIGHTSPEED_VACUUM - LIGHTSPEED_MICHELSON
+LIGHTSPEED_PM
+MICHELSON_ERROR + LIGHTSPEED_PM
 ```
 
-**Observations**:
-- Is Michelson's estimate of the error (his uncertainty) greater or less than the true error?
-  - (Your response here)
-- Make a quantitative comparison between Michelson's uncertainty and his error.
-  - (Your response here)
+**Observations**: - Is Michelson's estimate of the error (his uncertainty) greater or less than the true error? - Michelson's estimate of the error (51) is less than the true error (151.542)
+
+Make a quantitative comparison between Michelson's uncertainty and his error. - The difference between Michellson's uncertainty and his error is 100.542 km/s, which is around \~300% of his estimated error
 
 The following plot shows all of Michelson's data as a [control chart](https://en.wikipedia.org/wiki/Control_chart); this sort of plot is common in manufacturing, where it is used to help determine if a manufacturing process is under [statistical control](https://en.wikipedia.org/wiki/Statistical_process_control). Each dot is one of Michelson's measurements, and the grey line connects the mean taken for each day. The same plot also shows simulated data using a probability model. We'll get into statistics later in the course; for now, let's focus on understanding what real and simulated data tend to look like.
 
-### __q4__ Inspect the following plot with the `Real` Michelson data and `Simulated` data from a probability model. Document the similarities and differences between the data under *observe* below.
+### **q4** Inspect the following plot with the `Real` Michelson data and `Simulated` data from a probability model. Document the similarities and differences between the data under *observe* below.
 
 ```{r q4-cf-real-simulated}
 ## Note: No need to edit this chunk!
@@ -206,19 +198,46 @@ df_q2 %>%
   )
 ```
 
+**Observations**: Similarities - the mean across all days, and the upper and lower control limits (UCL and LCL) are similar across both plots. The overall shape of the grey line showing the mean for each day also has a similar shape across both plots.
+
+Differences - The simulated data varies more than the real data on the specific dates of: June 14, June 17, June 20, June 23, and June 27.
+
+### **q5** You have access to a few other variables. Construct a **at least three** visualizations of `VelocityVacuum` against these other factors. Are there other patterns in the data that might help explain the difference between Michelson's estimate and `LIGHTSPEED_VACUUM`?
+
+date, distinctness (3 is best quality), temp, velocityvacuum
+
+```{r}
+df_q2 %>%
+  ggplot(
+    mapping = aes(
+    y = VelocityVacuum,
+    x = Temp
+  )) +
+  geom_point()
+
+
+df_q2 %>%
+  ggplot(
+    mapping = aes(
+    y = VelocityVacuum,
+    x = Date,
+    colour = Distinctness
+  )) +
+  geom_point()
+
+df_q2 %>%
+  ggplot(
+    mapping = aes(
+    y = VelocityVacuum,
+    x = Distinctness
+  )) +
+  geom_point()
+```
+
 **Observations**:
-Similarities
-- (your responses here)
-Differences
-- (your responses here)
 
-### __q5__ You have access to a few other variables. Construct a **at least three** visualizations of `VelocityVacuum` against these other factors. Are there other patterns in the data that might help explain the difference between Michelson's estimate and `LIGHTSPEED_VACUUM`?
-
-**Observations**:
-
-- Make sure to record observations on your graphs!
-
-
+- By plotting VelocityVacuum against Temp, it seems that the velocity increases slightly as temperature increases. Maybe Michelson's offset of +92km/s to account for air, doesn't account for the temperature of the air, which changes the density of the air and thus how fast the light travels.
+- I didn't notice anything in the other two plots that might help explain the difference in Michelson's error and uncertainty. However, I noticed that VelocityVacuum generally decreases as Date increases. I don't think it decreases because he gets better at the experiment, as I would expect Distinctness to increase with Date as well. So I'm curious why this trend exists.
 
 ## Bibliography
 
