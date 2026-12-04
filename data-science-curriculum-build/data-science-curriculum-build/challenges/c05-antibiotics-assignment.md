@@ -164,18 +164,14 @@ df_antibiotics %>%
     cols = c(`penicillin`, `streptomycin`, `neomycin`)
   ) -> df_q1
 
-df_q1 %>%
-  ggplot(
-    aes(bacteria, MIC, color = gram)) +
-  geom_point() +
-  facet_wrap(~Antibiotic) +
-  scale_y_log10() +
-  coord_flip()
-```
+# df_q1 %>%
+#   ggplot(
+#     aes(bacteria, MIC, color = gram)) +
+#   geom_point() +
+#   facet_wrap(~Antibiotic) +
+#   scale_y_log10() +
+#   coord_flip()
 
-![](c05-antibiotics-assignment_files/figure-gfm/q1.1-1.png)<!-- -->
-
-``` r
 df_q1
 ```
 
@@ -194,6 +190,26 @@ df_q1
     ## 10 Diplococcus pneumonia positive penicillin     0.005
     ## # ℹ 38 more rows
 
+``` r
+# ZDR feedback
+df_q1 %>%
+  mutate(bacteria = fct_reorder(bacteria, MIC)) %>%
+  ggplot(
+    aes(bacteria, MIC, color = gram)) +
+  geom_point() +
+  facet_wrap(~Antibiotic, ncol = 1) +
+  scale_y_log10() +
+  theme(
+    legend.position = "bottom",
+    aspect.ratio = 1/4,
+    axis.text.y = element_text(size = 7)
+  ) +
+  coord_flip() + 
+  geom_hline(yintercept = 0.1)
+```
+
+![](c05-antibiotics-assignment_files/figure-gfm/q1.1-1.png)<!-- -->
+
 #### Visual 2 (All variables)
 
 In this visual you must show *all three* effectiveness values for *all
@@ -207,13 +223,15 @@ your other visuals.
 ``` r
 # WRITE YOUR CODE HERE
 df_q1 %>%
+  mutate(bacteria = fct_reorder(bacteria, MIC)) %>%
   ggplot(
     aes(Antibiotic, MIC)
   ) +
   geom_boxplot() +
   geom_point(
     aes(color = bacteria, shape = gram)) +
-  scale_y_log10()
+  scale_y_log10() +
+  geom_hline(yintercept = 0.1)
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.2-1.png)<!-- -->
@@ -231,13 +249,21 @@ your other visuals.
 # WRITE YOUR CODE HERE
 ## penicillin and gram positive?
 
+# df_q1 %>%
+#   ggplot(
+#     aes(gram, MIC)) +
+#   geom_boxplot() +
+#   scale_y_log10() +
+#   geom_point(aes(colour = bacteria)) +
+#   facet_wrap(~Antibiotic)
+
 df_q1 %>%
-  ggplot(
-    aes(gram, MIC)) +
-  geom_boxplot() +
-  scale_y_log10() +
-  geom_point(aes(colour = bacteria)) +
-  facet_wrap(~Antibiotic)
+  mutate(bacteria = fct_reorder(bacteria, MIC)) %>%
+  ggplot(aes(Antibiotic, MIC)) +
+  geom_col() + 
+  facet_wrap(~bacteria) +
+  coord_flip() +
+  scale_y_log10() + geom_hline(yintercept = 0.1)
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.3-1.png)<!-- -->
@@ -259,7 +285,9 @@ df_antibiotics %>%
   ggplot(aes(neomycin, streptomycin)) +
   geom_point(aes(colour = bacteria)) +
   scale_y_log10() +
-  scale_x_log10()
+  scale_x_log10() + 
+  geom_hline(yintercept = 0.1) +
+  geom_vline(xintercept = 0.1)
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.4-1.png)<!-- -->
@@ -277,11 +305,19 @@ your other visuals.
 # WRITE YOUR CODE HERE
 ## neomycin and penicillin?
 
+# df_antibiotics %>%
+#   ggplot(aes(neomycin, penicillin)) +
+#   geom_point(aes(colour = bacteria, shape = gram)) +
+#   scale_y_log10() +
+#   scale_x_log10()
+
 df_antibiotics %>%
-  ggplot(aes(neomycin, penicillin)) +
-  geom_point(aes(colour = bacteria, shape = gram)) +
+  mutate(bacteria = fct_reorder(bacteria, penicillin)) %>%
+  ggplot(aes(bacteria, penicillin, colour = gram)) +
+  geom_col() +
   scale_y_log10() +
-  scale_x_log10()
+  coord_flip() + 
+  geom_hline(yintercept = 0.1)
 ```
 
 ![](c05-antibiotics-assignment_files/figure-gfm/q1.5-1.png)<!-- -->
@@ -307,27 +343,26 @@ opportunity to think about why this is.**
 
 *Observations*
 
-\- What is your response to the question above? - From visual 3,
+\- What is your response to the question above? - From visual 5,
 penicillin is most effective against Gram positive bacteria and very
-ineffective at Gram negative bacteria. Neomycin and streptomycin have
-more varied effectiveness for Gram negative bacteria, but have the same
-median effectiveness for Gram positive and negative bacteria. From
-visual 1, penicillin is most effective against Streptococcus, Bacillus
-and Diplococcus genus. Streptomycin is most effective against Aerobacter
-genus, and neomycin is most effective against all the other genus.
+ineffective at Gram negative bacteria. From visual 1, Neomycin and
+streptomycin have more varied effectiveness for Gram negative bacteria,
+but have the same median effectiveness for Gram positive and negative
+bacteria. From visual 5, penicillin is most effective against
+Streptococcus, Bacillus and Diplococcus genus. From visual 1,
+Streptomycin is most effective against Aerobacter genus, and neomycin is
+most effective against all the other genus.
 
 \- Which of your visuals above (1 through 5) is **most effective** at
-helping to answer this question? - Visual 3 is most effective at helping
-answer the antibiotics’ effectiveness against bacteria of different Gram
-stain, and visual 1 is most effective at helping answer the antibiotics’
-effectiveness against bacteria of different genera.
+helping to answer this question? - Visual 5 is most effective at showing
+penicillin’s effectiveness against various bacteria, visual 1 is most
+effective at helping answer the antibiotics’ effectiveness against
+bacteria of different Gram stain, and visual 1 is most effective at
+helping answer the antibiotics’ effectiveness against bacteria of
+different genera.
 
-\- Why? - Visual 3 is most effective for answering the antibiotics’
-effectiveness against bacteria of different Gram stain because the MICs
-for all antibiotics are on the same axis so they’re easily comparable.
-Additionally, this is my only visual that has Gram stain represented on
-an axis, rather than as a colour or shape, making this visual the
-easiest to notice relationships with Gram stain. Visual 1 is the most
+\- Why? - Visual 5 shows focuses on penicillin and gram for each
+bacteria, making their relationship easy to see. Visual 1 is the most
 effective at answering the antibiotics’ effectiveness against bacteria
 of different genera because it shows all bacteria names on the y-axis,
 and all antibiotic MICs on the x-axis. This is the only visualization

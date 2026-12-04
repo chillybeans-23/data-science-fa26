@@ -1,7 +1,7 @@
 ---
 title: "Antibiotics"
-author: "(Your name here)"
-date: 2020-
+author: "Arianne Fong"
+date: 2026-10-03
 output:
   github_document
 ---
@@ -15,17 +15,20 @@ In this challenge, you will practice *iterating* on data visualization, and will
 *Note*: Please complete your initial visual design **alone**. Work on both of your graphs alone, and save a version to your repo *before* coming together with your team. This way you can all bring a diversity of ideas to the table!
 
 <!-- include-rubric -->
+
 # Grading Rubric
+
 <!-- -------------------------------------------------- -->
 
 Unlike exercises, **challenges will be graded**. The following rubrics define how you will be graded, both on an individual and team basis.
 
 ## Individual
+
 <!-- ------------------------- -->
 
 | Category | Needs Improvement | Satisfactory |
-|----------|----------------|--------------|
-| Effort | Some task __q__'s left unattempted | All task __q__'s attempted |
+|------------------------|------------------------|------------------------|
+| Effort | Some task **q**'s left unattempted | All task **q**'s attempted |
 | Observed | Did not document observations, or observations incorrect | Documented correct observations based on analysis |
 | Supported | Some observations not clearly supported by analysis | All observations clearly supported by analysis (table, graph, etc.) |
 | Assessed | Observations include claims not supported by the data, or reflect a level of certainty not warranted by the data | Observations are appropriately qualified by the quality & relevance of the data and (in)conclusiveness of the support |
@@ -33,10 +36,10 @@ Unlike exercises, **challenges will be graded**. The following rubrics define ho
 | Code Styled | Violations of the [style guide](https://style.tidyverse.org/) hinder readability | Code sufficiently close to the [style guide](https://style.tidyverse.org/) |
 
 ## Submission
+
 <!-- ------------------------- -->
 
 Make sure to commit both the challenge report (`report.md` file) and supporting files (`report_files/` folder) when you are done! Then submit a link to Canvas. **Your Challenge submission is not complete without all files uploaded to GitHub.**
-
 
 ```{r setup}
 library(tidyverse)
@@ -58,9 +61,10 @@ df_antibiotics %>% knitr::kable()
 ```
 
 # Visualization
+
 <!-- -------------------------------------------------- -->
 
-### __q1__ Prototype 5 visuals
+### **q1** Prototype 5 visuals
 
 To start, construct **5 qualitatively different visualizations of the data** `df_antibiotics`. These **cannot** be simple variations on the same graph; for instance, if two of your visuals could be made identical by calling `coord_flip()`, then these are *not* qualitatively different.
 
@@ -76,6 +80,38 @@ In this visual you must show *all three* effectiveness values for *all 16 bacter
 
 ```{r q1.1}
 # WRITE YOUR CODE HERE
+df_antibiotics %>%
+  pivot_longer(
+    names_to = "Antibiotic",
+    values_to = "MIC",
+    cols = c(`penicillin`, `streptomycin`, `neomycin`)
+  ) -> df_q1
+
+# df_q1 %>%
+#   ggplot(
+#     aes(bacteria, MIC, color = gram)) +
+#   geom_point() +
+#   facet_wrap(~Antibiotic) +
+#   scale_y_log10() +
+#   coord_flip()
+
+df_q1
+
+# ZDR feedback
+df_q1 %>%
+  mutate(bacteria = fct_reorder(bacteria, MIC)) %>%
+  ggplot(
+    aes(bacteria, MIC, color = gram)) +
+  geom_point() +
+  facet_wrap(~Antibiotic, ncol = 1) +
+  scale_y_log10() +
+  theme(
+    legend.position = "bottom",
+    aspect.ratio = 1/4,
+    axis.text.y = element_text(size = 7)
+  ) +
+  coord_flip() + 
+  geom_hline(yintercept = 0.1)
 ```
 
 #### Visual 2 (All variables)
@@ -86,6 +122,16 @@ Note that your visual must be *qualitatively different* from *all* of your other
 
 ```{r q1.2}
 # WRITE YOUR CODE HERE
+df_q1 %>%
+  mutate(bacteria = fct_reorder(bacteria, MIC)) %>%
+  ggplot(
+    aes(Antibiotic, MIC)
+  ) +
+  geom_boxplot() +
+  geom_point(
+    aes(color = bacteria, shape = gram)) +
+  scale_y_log10() +
+  geom_hline(yintercept = 0.1)
 ```
 
 #### Visual 3 (Some variables)
@@ -96,6 +142,23 @@ Note that your visual must be *qualitatively different* from *all* of your other
 
 ```{r q1.3}
 # WRITE YOUR CODE HERE
+## penicillin and gram positive?
+
+# df_q1 %>%
+#   ggplot(
+#     aes(gram, MIC)) +
+#   geom_boxplot() +
+#   scale_y_log10() +
+#   geom_point(aes(colour = bacteria)) +
+#   facet_wrap(~Antibiotic)
+
+df_q1 %>%
+  mutate(bacteria = fct_reorder(bacteria, MIC)) %>%
+  ggplot(aes(Antibiotic, MIC)) +
+  geom_col() + 
+  facet_wrap(~bacteria) +
+  coord_flip() +
+  scale_y_log10() + geom_hline(yintercept = 0.1)
 ```
 
 #### Visual 4 (Some variables)
@@ -106,6 +169,15 @@ Note that your visual must be *qualitatively different* from *all* of your other
 
 ```{r q1.4}
 # WRITE YOUR CODE HERE
+## neomycin and streptomycin?
+
+df_antibiotics %>%
+  ggplot(aes(neomycin, streptomycin)) +
+  geom_point(aes(colour = bacteria)) +
+  scale_y_log10() +
+  scale_x_log10() + 
+  geom_hline(yintercept = 0.1) +
+  geom_vline(xintercept = 0.1)
 ```
 
 #### Visual 5 (Some variables)
@@ -116,9 +188,24 @@ Note that your visual must be *qualitatively different* from *all* of your other
 
 ```{r q1.5}
 # WRITE YOUR CODE HERE
+## neomycin and penicillin?
+
+# df_antibiotics %>%
+#   ggplot(aes(neomycin, penicillin)) +
+#   geom_point(aes(colour = bacteria, shape = gram)) +
+#   scale_y_log10() +
+#   scale_x_log10()
+
+df_antibiotics %>%
+  mutate(bacteria = fct_reorder(bacteria, penicillin)) %>%
+  ggplot(aes(bacteria, penicillin, colour = gram)) +
+  geom_col() +
+  scale_y_log10() +
+  coord_flip() + 
+  geom_hline(yintercept = 0.1)
 ```
 
-### __q2__ Assess your visuals
+### **q2** Assess your visuals
 
 There are **two questions** below; use your five visuals to help answer both Guiding Questions. Note that you must also identify which of your five visuals were most helpful in answering the questions.
 
@@ -131,12 +218,12 @@ There are **two questions** below; use your five visuals to help answer both Gui
 > How do the three antibiotics vary in their effectiveness against bacteria of different genera and Gram stain?
 
 *Observations*
-- What is your response to the question above?
-  - (Write your response here)
-- Which of your visuals above (1 through 5) is **most effective** at helping to answer this question?
-  - (Write your response here)
-- Why?
-  - (Write your response here)
+
+\- What is your response to the question above? - From visual 5, penicillin is most effective against Gram positive bacteria and very ineffective at Gram negative bacteria. From visual 1, Neomycin and streptomycin have more varied effectiveness for Gram negative bacteria, but have the same median effectiveness for Gram positive and negative bacteria. From visual 5, penicillin is most effective against Streptococcus, Bacillus and Diplococcus genus. From visual 1, Streptomycin is most effective against Aerobacter genus, and neomycin is most effective against all the other genus.
+
+\- Which of your visuals above (1 through 5) is **most effective** at helping to answer this question? - Visual 5 is most effective at showing penicillin's effectiveness against various bacteria, visual 1 is most effective at helping answer the antibiotics' effectiveness against bacteria of different Gram stain, and visual 1 is most effective at helping answer the antibiotics' effectiveness against bacteria of different genera.
+
+\- Why? - Visual 5 shows focuses on penicillin and gram for each bacteria, making their relationship easy to see. Visual 1 is the most effective at answering the antibiotics' effectiveness against bacteria of different genera because it shows all bacteria names on the y-axis, and all antibiotic MICs on the x-axis. This is the only visualization that represents bacteria on an axis rather than as the colour of a point, making this visualization the easiest to read the bacteria.
 
 #### Guiding Question 2
 
@@ -145,17 +232,57 @@ In 1974 *Diplococcus pneumoniae* was renamed *Streptococcus pneumoniae*, and in 
 > Why was *Diplococcus pneumoniae* was renamed *Streptococcus pneumoniae*?
 
 *Observations*
-- What is your response to the question above?
-  - (Write your response here)
-- Which of your visuals above (1 through 5) is **most effective** at helping to answer this question?
-  - (Write your response here)
-- Why?
-  - (Write your response here)
 
+\- What is your response to the question above? - *Diplococcus pneumoniae* was renamed *Streptococcus pneumoniae* because its MICs for the three antibiotics are similar to that of the Streptococcus genera. In biology, form follows function, meaning that the structure of biological parts dictates what it does. Therefore, the reason Diplococcus pneumoniae has similar MICs as the Streptococcus genera is because its physical structure is similar to the Streptococcus genera.
+
+\- Which of your visuals above (1 through 5) is **most effective** at helping to answer this question? - Visualization 1 is most effective at answering why *Diplococcus pneumoniae* was renamed *Streptococcus pneumoniae.*
+
+\- Why? - Visualization 1 is most effective at answering why *Diplococcus pneumoniae* was renamed *Streptococcus pneumoniae* because it shows all bacteria on the y-axis, instead of representing them as colours, making it easier to notice patterns related to bacteria name. Additionally, the MICs for each bacteria for one antibiotic are on the same axis, making it easy to compare.
 
 # References
+
 <!-- -------------------------------------------------- -->
 
 [1] Neomycin in skin infections: A new topical antibiotic with wide antibacterial range and rarely sensitizing. Scope. 1951;3(5):4-7.
 
 [2] Wainer and Lysen, "That's Funny..." *American Scientist* (2009) [link](https://www.americanscientist.org/article/thats-funny)
+
+```{r}
+## challenge 5 presentation
+
+df_q1 %>%
+  mutate(
+    genus = word(bacteria, 1),
+    species = word(bacteria, -1)
+  ) -> df_present
+
+df_present
+
+
+# df_present %>%
+#   ggplot(
+#     aes(x = genus, y = MIC)
+#   ) +
+#   geom_boxplot() +
+#   facet_grid(Antibiotic~.) +
+#   scale_y_log10() +
+#   coord_flip() + 
+#   geom_hline(
+#    mapping = aes(yintercept = filter(genus == Diplococcus, MIC))
+#   )
+
+library(ggcube)
+
+df_antibiotics %>%
+  ggplot(aes(
+    x = penicillin,
+    y = neomycin,
+    z = streptomycin,
+    colour = bacteria
+  )) + 
+  geom_point() +
+  coord_3d() +
+  scale_y_log10() + 
+  scale_x_log10() +
+  scale_z_continuous(transform = "log10")
+```
