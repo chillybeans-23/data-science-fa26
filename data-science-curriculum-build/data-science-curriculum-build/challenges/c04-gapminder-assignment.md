@@ -71,16 +71,12 @@ all files uploaded to GitHub.**
 library(tidyverse)
 ```
 
-    ## Warning: package 'tidyverse' was built under R version 4.4.3
-
-    ## Warning: package 'ggplot2' was built under R version 4.4.3
-
     ## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-    ## ✔ dplyr     1.1.4     ✔ readr     2.1.5
-    ## ✔ forcats   1.0.0     ✔ stringr   1.5.1
-    ## ✔ ggplot2   4.0.0     ✔ tibble    3.2.1
-    ## ✔ lubridate 1.9.4     ✔ tidyr     1.3.1
-    ## ✔ purrr     1.0.2     
+    ## ✔ dplyr     1.2.1     ✔ readr     2.2.0
+    ## ✔ forcats   1.0.1     ✔ stringr   1.6.0
+    ## ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+    ## ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+    ## ✔ purrr     1.2.2     
     ## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
     ## ✖ dplyr::filter() masks stats::filter()
     ## ✖ dplyr::lag()    masks stats::lag()
@@ -89,8 +85,6 @@ library(tidyverse)
 ``` r
 library(gapminder)
 ```
-
-    ## Warning: package 'gapminder' was built under R version 4.4.3
 
 *Background*: [Gapminder](https://www.gapminder.org/about-gapminder/) is
 an independent organization that seeks to educate people about the state
@@ -194,17 +188,18 @@ can.
 gapminder %>%
   filter(year == year_min) %>%
   ggplot(aes(y = gdpPercap, x = continent)) +
-  geom_boxplot()
+  geom_boxplot() + 
+  scale_y_log10()
 ```
 
 ![](c04-gapminder-assignment_files/figure-gfm/q2-task-1.png)<!-- -->
 
 **Observations**:
 
-- One country in Asia has a massive GDP per capita, Oceania’s 25% and
-  75% quantiles are similar, and Europe’s 25% and 75% quantiles are the
-  farthest apart of the countries. There are outliers in all continents
-  except for Oceania.
+- One country in Asia has a massive GDP per capita, and Oceania’s 25%
+  and 75% quantiles are similar. Additionally, Oceania has the highest
+  median GDP per capita, and Africa has the lowest median GDP per
+  capita.
 
 **Difficulties & Approaches**:
 
@@ -225,43 +220,39 @@ gapminder %>%
   filter(year == year_min) %>%
   group_by(continent) %>%
   mutate(
-    lower_quantile = quantile(gdpPercap, 0.05),
-    upper_quantile = quantile(gdpPercap, 0.995)
+    lower_quantile = quantile(gdpPercap, 0.25),
+    upper_quantile = quantile(gdpPercap, 0.75)
   ) %>%
-  filter((gdpPercap > upper_quantile) | (gdpPercap < lower_quantile)) ->
+  filter((gdpPercap > upper_quantile) | (gdpPercap < lower_quantile)) %>%
+  arrange(desc(gdpPercap)) ->
   outliers
 
 outliers
 ```
 
-    ## # A tibble: 15 × 8
+    ## # A tibble: 72 × 8
     ## # Groups:   continent [5]
-    ##    country               continent  year lifeExp    pop gdpPercap lower_quantile
-    ##    <fct>                 <fct>     <int>   <dbl>  <int>     <dbl>          <dbl>
-    ##  1 Albania               Europe     1952    55.2 1.28e6     1601.          1767.
-    ##  2 Australia             Oceania    1952    69.1 8.69e6    10040.         10065.
-    ##  3 Bosnia and Herzegovi… Europe     1952    53.8 2.79e6      974.          1767.
-    ##  4 Cambodia              Asia       1952    39.4 4.69e6      368.           388.
-    ##  5 Dominican Republic    Americas   1952    45.9 2.49e6     1398.          1863.
-    ##  6 Eritrea               Africa     1952    35.9 1.44e6      329.           335.
-    ##  7 Guinea-Bissau         Africa     1952    32.5 5.81e5      300.           335.
-    ##  8 Haiti                 Americas   1952    37.6 3.20e6     1840.          1863.
-    ##  9 Kuwait                Asia       1952    55.6 1.6 e5   108382.           388.
-    ## 10 Lesotho               Africa     1952    42.1 7.49e5      299.           335.
-    ## 11 Myanmar               Asia       1952    36.3 2.01e7      331            388.
-    ## 12 New Zealand           Oceania    1952    69.4 1.99e6    10557.         10065.
-    ## 13 South Africa          Africa     1952    45.0 1.43e7     4725.           335.
-    ## 14 Switzerland           Europe     1952    69.6 4.82e6    14734.          1767.
-    ## 15 United States         Americas   1952    68.4 1.58e8    13990.          1863.
+    ##    country        continent  year lifeExp       pop gdpPercap lower_quantile
+    ##    <fct>          <fct>     <int>   <dbl>     <int>     <dbl>          <dbl>
+    ##  1 Kuwait         Asia       1952    55.6    160000   108382.           750.
+    ##  2 Switzerland    Europe     1952    69.6   4815000    14734.          3241.
+    ##  3 United States  Americas   1952    68.4 157553000    13990.          2428.
+    ##  4 Canada         Americas   1952    68.8  14785584    11367.          2428.
+    ##  5 New Zealand    Oceania    1952    69.4   1994794    10557.         10169.
+    ##  6 Norway         Europe     1952    72.7   3327728    10095.          3241.
+    ##  7 Australia      Oceania    1952    69.1   8691212    10040.         10169.
+    ##  8 United Kingdom Europe     1952    69.2  50430000     9980.          3241.
+    ##  9 Bahrain        Asia       1952    50.9    120447     9867.           750.
+    ## 10 Denmark        Europe     1952    70.8   4334000     9692.          3241.
+    ## # ℹ 62 more rows
     ## # ℹ 1 more variable: upper_quantile <dbl>
 
 **Observations**:
 
 - Identify the outlier countries from q2
-  - The outliers are: Albania, Australia, Bosnia and Herzegovina,
-    Cambodia, Dominican Republic, Eritrea, Guinea-Bissau, Haiti, Kuwait,
-    Lesotho, Myanmar, New Zealand, South Africa, Switzerland, United
-    States
+  - There are 72 outlier countries when outliers are below the 25th
+    quantile, and above the 75th quantile.
+  - The outliers from q2 are: Kuwait, United States and Canada
 
 *Hint*: For the next task, it’s helpful to know a ggplot trick we’ll
 learn in an upcoming exercise: You can use the `data` argument inside
@@ -301,7 +292,7 @@ gapminder %>%
     mapping = aes(color = country),
     size = 2
   ) +
-  facet_wrap(~year)
+  facet_wrap(~year) + scale_y_log10()
 ```
 
 ![](c04-gapminder-assignment_files/figure-gfm/q4-task-1.png)<!-- -->
@@ -360,7 +351,7 @@ gapminder %>%
   ggplot(
     aes(x = year, y = pop, colour = country)
   ) +
-  geom_point(position = "jitter")
+  geom_jitter(height = 0)
 ```
 
 ![](c04-gapminder-assignment_files/figure-gfm/q5-task2-1.png)<!-- -->
