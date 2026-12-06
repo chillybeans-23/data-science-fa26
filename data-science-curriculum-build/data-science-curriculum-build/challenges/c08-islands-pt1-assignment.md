@@ -130,11 +130,13 @@ you still need to count, because your numbers *will* be different!
   - 100%
 - Are there any sources of *real* uncertainty in the percent occupied
   you calculated?
-  - No, the home is either occupied or not.
+  - Yes, the quantity of interest is the percent of occupied homes, and
+    this is variable since it could have changed since I measured it,
+    since Islanders can move homes and towns over time.
 - Are there any sources of *erroneous* uncertainty in the percent
   occupied you calculated?
-  - Maybe? I’m not sure how it’s determined whether the home is occupied
-    or not.
+  - Yes. Erroneous uncertainty is from the measurement process, so I
+    could have counted the number of occupied/unoccupied houses wrong.
 
 Zach looked at the first 25 homes in Helvig and recorded the `age` and
 `name` of every person in those homes. These people are provided in
@@ -583,7 +585,7 @@ df_interval_bootstrap
 
 - What is highest possible prevalence for your chosen name, based on the
   confidence interval you constructed?
-  - 0.2, which is 20%, based on a confidence interval of 95%
+  - 0.2153846, which is 21.53846%, based on a confidence interval of 95%
 - Note that we used the *random* sample with the bootstrap procedure in
   this task. Could we use the bootstrap to make a confidence interval
   using the sequential sample (`df_sample_seq`) that would be
