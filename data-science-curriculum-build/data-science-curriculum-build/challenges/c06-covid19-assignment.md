@@ -165,8 +165,12 @@ To check your results, this is Table `B01003`.
 
 ``` r
 ## TASK: Load the census bureau data with the following tibble name.
-library(readr)
-ACSDT5YSPT2021_B01003_Data <- read_csv("data/ACSDT5Y2018.B01003_2026-10-15T115548/ACSDT5Y2018.B01003-Data.csv", skip = 1) -> df_pop
+# library(readr)
+df_pop <-
+  read_csv(
+    "data/ACSDT5Y2018.B01003_2026-10-15T115548/ACSDT5Y2018.B01003-Data.csv",
+    skip = 1
+  )
 ```
 
     ## New names:
@@ -222,7 +226,8 @@ The New York Times is publishing up-to-date data on COVID-19 on
 
 ``` r
 ## TASK: Find the URL for the NYT covid-19 county-level data
-url_counties <- "https://raw.githubusercontent.com/nytimes/covid-19-data/master/us-counties.csv"
+url_counties <- 
+  "https://raw.githubusercontent.com/nytimes/covid-19-data/master/us-counties.csv"
 ```
 
 Once you have the url, the following code will download a local copy of
@@ -302,8 +307,12 @@ the NYT data `df_covid` already contains the `fips`.
 
 ``` r
 ## TASK: Create a `fips` column by extracting the county code
-df_q3 <- df_pop %>%
-  mutate(fips = substr(Geography, 10, 14))
+df_q3 <- 
+  df_pop %>%
+  mutate(
+    fips = substr(Geography, 10, 14)
+  )
+
 df_q3
 ```
 
@@ -350,7 +359,9 @@ print("Very good!")
 
 ``` r
 ## TASK: Join df_covid and df_q3 by fips.
-df_q4 <- left_join(df_covid, df_q3, by = "fips")
+df_q4 <- 
+  df_covid %>%
+  left_join(df_q3, by = "fips")
 ```
 
 Use the following test to check your answer.
@@ -549,35 +560,38 @@ include in your summaries,* and justify why!
 
 ``` r
 ## TASK: Compute mean and sd for cases_per100k and deaths_per100k
+# choose row of max cases_per100k and 5 days around then
 df_normalized %>%
-  group_by(date) %>%
+  #group_by(date) %>%
+  filter(
+    county == "Loving", 
+    date %in% c("2022-05-12", "2022-05-13", "2022-05-11", "2022-05-10", "2022-05-9") 
+    ) %>%
   summarize(
     mean_cases = mean(cases_per100k, na.rm = TRUE),
     sd_cases = sd(cases_per100k, na.rm = TRUE),
     mean_deaths = mean(deaths_per100k, na.rm = TRUE),
     sd_deaths = sd(deaths_per100k, na.rm = TRUE)
   ) %>%
-  arrange(desc(sd_deaths)) %>%
-  head(5)
+  arrange(desc(sd_deaths))
 ```
 
-    ## # A tibble: 5 × 5
-    ##   date       mean_cases sd_cases mean_deaths sd_deaths
-    ##   <date>          <dbl>    <dbl>       <dbl>     <dbl>
-    ## 1 2022-05-13     24774.    6233.        375.      160.
-    ## 2 2022-05-12     24754.    6238.        375.      160.
-    ## 3 2022-05-11     24734.    6236.        375.      160.
-    ## 4 2022-05-09     24699.    6227.        375.      160.
-    ## 5 2022-05-10     24710.    6226.        375.      160.
+    ## # A tibble: 1 × 4
+    ##   mean_cases sd_cases mean_deaths sd_deaths
+    ##        <dbl>    <dbl>       <dbl>     <dbl>
+    ## 1    191569.     537.        980.         0
 
 - Which rows did you pick?
-  - I chose to include the 5 rows with the greatest standard deviation
-    in deaths.
+  - I chose to include the rows of the county and 5 days around (and
+    including) the day with the most cases_per100k, which is Loving,
+    Texas, on May 12th, 2022.
 - Why?
-  - I chose this because I wanted to know the dates where the number of
-    deaths had the widest spread across counties. It’s interesting to
-    note that these dates are all beside each other in May 2022, rather
-    than the initial wave.
+  - I chose this because I wanted to see how the cases and deaths per
+    100k varied around the maximum value. Does it quickly approach the
+    max value, and does it stay at the value for a long time? I
+    initially wanted to look at the 5 days following May 12th, 2022, but
+    they aren’t included in the dataset, so I included the 3 days
+    approaching May 12th, 2022.
 
 ### **q7** Find and compare the top 10
 
@@ -695,19 +709,22 @@ df_normalized %>%
   group_by(date) %>%
   mutate(
     sd_cases = sd(cases_per100k, na.rm = TRUE), 
-    sd_deaths = sd(deaths_per100k, na.rm = TRUE)) %>%
-  ggplot(aes(date, sd_cases)) +
-  geom_point() +
-  geom_line(aes(date, cases_per100k, colour = county))
+    sd_deaths = sd(deaths_per100k, na.rm = TRUE),
+    mu_cases = mean(cases_per100k, na.rm = TRUE)
+    ) %>%
+  ggplot() +
+  geom_line(aes(date, sd_cases, colour = "sd cases")) +
+  geom_line(aes(date, mu_cases, colour = "mean cases"))
 ```
 
     ## Warning: Removed 34 rows containing missing values or values outside the scale range
-    ## (`geom_point()`).
-
-    ## Warning: Removed 180 rows containing missing values or values outside the scale range
     ## (`geom_line()`).
 
 ![](c06-covid19-assignment_files/figure-gfm/unnamed-chunk-2-1.png)<!-- -->
+
+``` r
+  #geom_line(aes(date, cases_per100k, colour = county))
+```
 
 Analysis: In Washington state, there are noticeable “waves” of COVID
 cases, showing the initial (August 2020 to March 2021), Delta (July -
@@ -715,9 +732,15 @@ October 2021) and Omnicron (January to February 2022) waves. Each wave
 seems to coincide with an increase in the spread of cases per 100k
 people across the counties in Washington state. This spread seems to
 increase overall, except for just before the Omnicron wave, where the
-standard deviation decreases. I wonder if this is due to counties with
-fewer cases getting hit by the wave earlier on than counties with more
-cases, resulting in a smaller spread for a few days.
+standard deviation decreases. This is the only point where the standard
+deviation decreases. I wonder if this is due to counties with fewer
+cases getting hit by the wave earlier on than counties with more cases,
+resulting in a smaller spread for a few days.
+
+Motivation: I grew up closest to Washington state so besides
+Massachusetts, I have the strongest personal connection to Washington. I
+was curious how counties of different sizes would impact the overall
+standard deviation and mean of the rate of cases.
 
 ### Aside: Some visualization tricks
 
