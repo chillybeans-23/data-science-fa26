@@ -241,9 +241,52 @@ df_psaap %>%
     ##  3rd Qu.:6.948   3rd Qu.:0.9795  
     ##  Max.   :9.254   Max.   :2.2840
 
+``` r
+df_psaap %>%
+  count(idx)
+```
+
+    ## # A tibble: 35 × 2
+    ##      idx     n
+    ##    <dbl> <int>
+    ##  1     1     4
+    ##  2     2     4
+    ##  3     3     4
+    ##  4     4     4
+    ##  5     5     4
+    ##  6     6     4
+    ##  7     7     4
+    ##  8     8     4
+    ##  9     9     4
+    ## 10    10     4
+    ## # ℹ 25 more rows
+
+``` r
+df_psaap %>%
+  count(N_p)
+```
+
+    ## # A tibble: 35 × 2
+    ##         N_p     n
+    ##       <dbl> <int>
+    ##  1 1527347.     4
+    ##  2 1556030.     4
+    ##  3 1570573.     4
+    ##  4 1600067.     4
+    ##  5 1615022.     4
+    ##  6 1630116.     4
+    ##  7 1660729.     4
+    ##  8 1676250.     4
+    ##  9 1707729.     4
+    ## 10 1723690.     4
+    ## # ℹ 25 more rows
+
 **Observations**:
 
 - All variables are numbers, and there are a lot of variables!
+- There are 35 idx values, each with 4 observations. There are also 35
+  values for N_p (number of particles), each with 4 observations. I
+  wonder if each idx maps to a unique N_p.
 
 The important variables in this dataset are:
 
@@ -288,7 +331,7 @@ of fluid, for different experimental settings (e.g. different dimensions
 # facet by idx, T_norm vs. x
 df_psaap %>%
   ggplot(aes(x, T_norm, colour = idx)) +
-  geom_jitter(width = 0.03)
+  geom_line(aes(group = idx))
 ```
 
 ![](c11-psaap-assignment_files/figure-gfm/q2-task-1.png)<!-- -->
@@ -408,20 +451,32 @@ fit_q4 <-
   lm(formula = T_norm ~ . - idx - avg_q - avg_T - rms_T)
 
 ## TODO: Use some of the functions we learned in e-model01 through e-model03
-fit_q4
+fit_q4 %>%
+  tidy() %>%
+  arrange(p.value)
 ```
 
-    ## 
-    ## Call:
-    ## lm(formula = T_norm ~ . - idx - avg_q - avg_T - rms_T, data = .)
-    ## 
-    ## Coefficients:
-    ## (Intercept)            x            L            W          U_0          N_p  
-    ##  -3.033e-03    1.018e+00    3.961e+00   -3.715e+01   -3.257e-01    2.723e-07  
-    ##         k_f          T_f        rho_f         mu_f        lam_f         C_fp  
-    ##   2.547e+00   -3.791e-04   -5.616e-01   -8.254e+03   -4.679e+00   -6.592e-04  
-    ##       rho_p          d_p         C_pv            h          I_0        eps_p  
-    ##   5.640e-06    1.236e+05   -7.243e-04    1.407e-06    1.600e-07    1.107e+00
+    ## # A tibble: 18 × 5
+    ##    term        estimate std.error statistic  p.value
+    ##    <chr>          <dbl>     <dbl>     <dbl>    <dbl>
+    ##  1 x            1.02e+0   5.61e-2  18.2     1.66e-26
+    ##  2 W           -3.71e+1   6.39e+0  -5.81    2.33e- 7
+    ##  3 L            3.96e+0   9.36e-1   4.23    7.81e- 5
+    ##  4 I_0          1.60e-7   4.29e-8   3.73    4.13e- 4
+    ##  5 U_0         -3.26e-1   1.14e-1  -2.87    5.63e- 3
+    ##  6 d_p          1.24e+5   4.49e+4   2.75    7.76e- 3
+    ##  7 C_fp        -6.59e-4   3.20e-4  -2.06    4.39e- 2
+    ##  8 N_p          2.72e-7   1.38e-7   1.97    5.33e- 2
+    ##  9 C_pv        -7.24e-4   3.72e-4  -1.94    5.64e- 2
+    ## 10 rho_f       -5.62e-1   3.21e-1  -1.75    8.51e- 2
+    ## 11 k_f          2.55e+0   2.13e+0   1.20    2.36e- 1
+    ## 12 eps_p        1.11e+0   1.10e+0   1.01    3.18e- 1
+    ## 13 mu_f        -8.25e+3   1.47e+4  -0.562   5.76e- 1
+    ## 14 lam_f       -4.68e+0   1.11e+1  -0.420   6.76e- 1
+    ## 15 T_f         -3.79e-4   1.17e-3  -0.323   7.48e- 1
+    ## 16 rho_p        5.64e-6   1.84e-5   0.307   7.60e- 1
+    ## 17 h            1.41e-6   4.87e-5   0.0289  9.77e- 1
+    ## 18 (Intercept) -3.03e-3   1.66e+0  -0.00183 9.99e- 1
 
 ``` r
 df_train %>%
@@ -448,8 +503,8 @@ df_train %>%
     point of having a model is so that you don’t need to have the output
     values to determine the quantity of interest.
 - Which inputs are *statistically significant*, according to the model?
-  - All of them: x, L, W, U_0, N_p, k_f, T_f, rho_f, mu_f, lam_f, C_fp,
-    rho_p, d_p, C_pv, h, I_0 and eps_p
+  - The inputs that are statistically significant are those with a
+    p_value less than 0.05. These are x, W, L, I_0, U_0, d_p, and C_fp.
 - What is the regression coefficient for `x`? What about the regression
   coefficient for `T_f`?
   - regression coefficient for x = 1.018, regression coefficient for T_f
@@ -470,8 +525,10 @@ df_train %>%
   the output `T_norm`; so they are all “significant” in that sense. What
   does this tell us about the limitations of statistical significance
   for interpreting regression coefficients?
-  - statistical significance doesn’t tell you which regression
-    coefficients to include in your model.
+  - statistical significance doesn’t tell you which inputs to include in
+    your model. Even though some inputs might not be statistically
+    significant, adding them still improves the model because they still
+    have some effect on the output.
 
 ## Contrasting CI and PI
 
@@ -699,20 +756,15 @@ fit_q6 <-
   )
 
 # compute uncertainty bounds with add_uncertainties <- function(data, model, prefix = "pred", ...)
-df_q6_pi <- df_train %>%
+# use df_validate because we're trying to check alignment of the model with the validation data.answers: how good is the model compared to validation data?
+df_q6_pi <- df_validate %>%
   add_uncertainties(
     fit_q6, interval = "prediction", prefix = "pi", level = pr_level
     ) %>%
   select(T_norm, pi_lwr, pi_fit, pi_upr) %>%
   mutate(model = "q6")
 
-# validation data
-mse(fit_q6, df_validate)
-```
-
-    ## [1] 0.04932746
-
-``` r
+# validation data coverage should be at least pr_level
 df_q6_pi %>%
   summarize(
     coverage = mean(pi_lwr <= T_norm & T_norm <= pi_upr),
@@ -724,7 +776,24 @@ df_q6_pi %>%
     ## # A tibble: 1 × 3
     ##   coverage mean_pi_lwr mean_pi_upr
     ##      <dbl>       <dbl>       <dbl>
-    ## 1    0.825       0.387        1.16
+    ## 1    0.933       0.364        1.13
+
+``` r
+# change to df_design. fixes some variables, and creates a prediction interval with the other values still moveable (taking a slice of a multidimensional graph)
+df_design_temp <- df_design %>%
+  add_uncertainties(
+    fit_q6, interval = "prediction", prefix = "pi", level = pr_level
+  ) %>%
+  #select(T_norm, pi_lwr, pi_fit, pi_upr) %>%
+  mutate(model = "q6")
+
+df_design_temp
+```
+
+    ## # A tibble: 1 × 8
+    ##       x     L     W   U_0 pi_fit pi_lwr pi_upr model
+    ##   <dbl> <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl> <chr>
+    ## 1     1   0.2  0.04     1   1.88   1.46   2.30 q6
 
 **Recommendation**:
 
@@ -743,12 +812,12 @@ df_q6_pi %>%
   predict? (NB. Make sure to calculate your intervals *based on the
   validation data*; don’t just use one single interval!) How does this
   compare with `pr_level`?
-  - 0.825/1 validation cases lie within the prediction interval. This is
-    better than pr_level by 2.5%
+  - 0.93/1 validation cases lie within the prediction interval. This is
+    better than pr_level by 0.13.
 - What interval for `T_norm` would you recommend the design team to plan
   around?
-  - I would recommend the design team to plan around 0.3865869 \<=
-    T_norm \<= 1.157623.
+  - I would recommend the design team to plan around 1.45685 \<= T_norm
+    \<= 2.296426.
 - Are there any other recommendations you would provide?
   - Consider varying other inputs such as d_p, mu_f, and k_f if possible
 
