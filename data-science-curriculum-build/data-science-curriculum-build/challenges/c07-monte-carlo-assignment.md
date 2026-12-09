@@ -76,7 +76,6 @@ library(tidyverse)
 
 ``` r
 library(rsample)
-knitr::opts_chunk$set(error = TRUE)
 ```
 
 *Background*: In 2014, some crazy Quebecois physicists estimated $\pi$
@@ -323,7 +322,7 @@ df_q3
 ```
 
     ##   pi_est
-    ## 1    3.2
+    ## 1    3.4
 
 Use the following to check that you’ve used the correct variable names.
 (NB. This does not check correctness.)
@@ -383,35 +382,47 @@ df_q4 <-
           # Estimate pi (pi_est) using the resampled data;
           # this should be *identical* to the
           # code you wrote for q3
+          summarize(pi_est = mean(stat(x, y))) %>%
           pull(pi_est)
       }
     )
   )
-```
 
-    ## Error in `mutate()`:
-    ## ℹ In argument: `pi_est = map_dbl(...)`.
-    ## Caused by error in `map_dbl()`:
-    ## ℹ In index: 1.
-    ## Caused by error in `pull()`:
-    ## Caused by error:
-    ## ! object 'pi_est' not found
-
-``` r
 ## NOTE: Do not edit; use this to visualize your results
 df_q4 %>% 
   ggplot(aes(pi_est)) +
   geom_histogram()
 ```
 
-    ## Error:
-    ## ! object 'df_q4' not found
+    ## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
+
+![](c07-monte-carlo-assignment_files/figure-gfm/q4-task-1.png)<!-- -->
+
+``` r
+df_q4
+```
+
+    ## # Bootstrap sampling 
+    ## # A tibble: 1,000 × 3
+    ##    splits           id            pi_est
+    ##    <list>           <chr>          <dbl>
+    ##  1 <split [100/39]> Bootstrap0001   3.6 
+    ##  2 <split [100/37]> Bootstrap0002   3.28
+    ##  3 <split [100/30]> Bootstrap0003   3.44
+    ##  4 <split [100/36]> Bootstrap0004   3.48
+    ##  5 <split [100/38]> Bootstrap0005   3.52
+    ##  6 <split [100/41]> Bootstrap0006   3.52
+    ##  7 <split [100/40]> Bootstrap0007   3.6 
+    ##  8 <split [100/30]> Bootstrap0008   3.36
+    ##  9 <split [100/35]> Bootstrap0009   3.24
+    ## 10 <split [100/35]> Bootstrap0010   3.48
+    ## # ℹ 990 more rows
 
 *Observations*
 
 - What is a range of plausible values, based on the sampling
   distribution you’ve generated?
-  - (Your response here)
+  - Between 3.25-3.5.
 
 ### **q5** Bootstrap percentile confidence interval
 
@@ -423,24 +434,25 @@ level (`alpha = 0.05`).
 
 ``` r
 ## TASK: Compute a bootstrap confidence interval at the 95% level (alpha = 0.05)
+alpha = 0.05
+
 df_q5 <- 
   df_q4 %>% 
   summarize(
     # TODO: Compute pi_lo and pi_up
     # pi_lo = ?
     # pi_up = ?
+    pi_lo = quantile(pi_est, alpha / 2),
+    pi_hi = quantile(pi_est, 1 - alpha / 2)
   )
-```
 
-    ## Error:
-    ## ! object 'df_q4' not found
-
-``` r
 df_q5
 ```
 
-    ## Error:
-    ## ! object 'df_q5' not found
+    ## # A tibble: 1 × 2
+    ##   pi_lo pi_hi
+    ##   <dbl> <dbl>
+    ## 1  3.12  3.68
 
 ### **q6** CLT confidence interval
 
@@ -456,29 +468,66 @@ in both q5 and q6. If they disagree strongly, that suggests that you’ve
 done something *wrong* in one of the tasks….
 
 ``` r
+alpha = 0.05
+z_c = -qnorm(0.05 / 2)
+
+# to do: code whether point is in or out of circle with stat()
+# mean of stat_code is basically pi_est
+
 df_q1 %>%
+  mutate(
+    stat_code = stat(x, y)
+  ) %>%
+  summarize(
+    mean_stat = mean(stat_code),
+    se_stat = sd(stat_code) / sqrt(n()),
+    lo = mean_stat - z_c * se_stat,
+    hi = mean_stat + z_c * se_stat
+  )
 ```
 
-    ## Error in parse(text = input): <text>:2:0: unexpected end of input
-    ## 1: df_q1 %>%
-    ##    ^
+    ##   mean_stat   se_stat       lo       hi
+    ## 1       3.4 0.1435481 3.118651 3.681349
+
+``` r
+# mutate(
+#     se = sd / sqrt(n),
+#     lo = mean - z_c * se,
+#     hi = mean + z_c * se,
+#   )
+```
 
 **Observations**:
 
 - Does your intervals include the true value of $\pi$?
   - (Bootstrap CI: yes or no?)
+    - Yes!
   - (CLT CI: yes or no?)
+    - Yes!
 - How closely do your bootstrap CI and CLT CI agree?
-  - (Your answer here)
+  - bootstrap CI is 3.08-3.64, while CLT CI is 3.071138-3.648862, so
+    they’re off by about 0.009. I think this means they agree very
+    closely.
 - Comment on the width of your CI(s). Would your estimate of $\pi$ be
   good enough for roughly estimating an area (e.g., to buy enough paint
   for an art project)? Would your estimate of $\pi$ be good enough for
   precisely calculating a trajectory (e.g., sending a rocket into
   orbit)?
   - (Good enough as a rough estimate?)
+    - Yes! I typically don’t measure well when I’m doing art projects,
+      so I would expect more error to come from my measurements, rather
+      than from my rough estimate of pi. I don’t need my estimate of pi
+      to be very precise, because if I need more paint, I can go buy
+      more. And if I have too much paint, I can save it for next time.
   - (Good enough as a precise estimate?)
+    - No, I imagine that rockets need to be precisely placed into orbit,
+      so I don’t think this estimate is precise enough for this
+      application. The lack of precision in my estimate of pi will carry
+      throughout the calculations into a lack of precision for the
+      trajectory of the rocket, which is bad because there’s a small
+      range for the rocket to get into orbit.
 - What would be a *valid* way to make your CI more narrow?
-  - (Your answer here)
+  - Increase the number of observations.
 
 # References
 
