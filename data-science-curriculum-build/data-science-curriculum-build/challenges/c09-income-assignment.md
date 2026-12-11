@@ -99,10 +99,6 @@ library(tidyverse)
     ## ✖ dplyr::lag()    masks stats::lag()
     ## ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 
-``` r
-knitr::opts_chunk$set(error = TRUE)
-```
-
 ### **q1** Load the population data from c06; simply replace `filename_pop` below.
 
 ``` r
@@ -335,12 +331,37 @@ $$\text{MOE} = 1.645 \times \text{SE}.$$
 ### **q4** Convert the margin of error to standard error. Additionally, compute a 99% confidence interval on income, and normalize the standard error to `income_CV = income_SE / income_estimate`. Provide these columns with the names `income_SE, income_lo, income_hi, income_CV`.
 
 ``` r
+z_c <- -qnorm(0.01 / 2)
+
+
 df_q4 <-
   df_q3 %>%
   mutate(
-    income_SE = 1.645*income_moe
-  )
+    income_SE = income_moe / 1.645,
+    income_CV = income_SE / income_estimate,
+    income_lo = income_estimate - z_c * income_SE,
+    income_hi = income_estimate + z_c * income_SE
+  ) %>%
+  select("Geography", "geographic_area_name", "category", "income_estimate", "income_moe","income_SE", "income_lo", "income_hi", "income_CV")
+
+df_q4
 ```
+
+    ## # A tibble: 16,100 × 9
+    ##    Geography  geographic_area_name category income_estimate income_moe income_SE
+    ##    <chr>      <chr>                <chr>              <dbl>      <dbl>     <dbl>
+    ##  1 0500000US… Autauga County, Ala… 2-perso…           64947       6663     4050.
+    ##  2 0500000US… Autauga County, Ala… 3-perso…           80172      14181     8621.
+    ##  3 0500000US… Autauga County, Ala… 4-perso…           85455      10692     6500.
+    ##  4 0500000US… Autauga County, Ala… 5-perso…           88601      20739    12607.
+    ##  5 0500000US… Autauga County, Ala… 6-perso…          103787      12387     7530.
+    ##  6 0500000US… Baldwin County, Ala… 2-perso…           63975       2297     1396.
+    ##  7 0500000US… Baldwin County, Ala… 3-perso…           79390       8851     5381.
+    ##  8 0500000US… Baldwin County, Ala… 4-perso…           88458       5199     3160.
+    ##  9 0500000US… Baldwin County, Ala… 5-perso…           91259       7011     4262.
+    ## 10 0500000US… Baldwin County, Ala… 6-perso…           69609      23175    14088.
+    ## # ℹ 16,090 more rows
+    ## # ℹ 3 more variables: income_lo <dbl>, income_hi <dbl>, income_CV <dbl>
 
 Use the following tests to check your work:
 
@@ -353,8 +374,7 @@ assertthat::assert_that(setequal(
 ))
 ```
 
-    ## Error:
-    ## ! setequal(x = names(df_q4), y = c("Geography", "geographic_area_name", ... is not TRUE
+    ## [1] TRUE
 
 ``` r
 assertthat::assert_that(
@@ -366,8 +386,7 @@ assertthat::assert_that(
 )
 ```
 
-    ## Error:
-    ## ! abs(df_q4 %>% filter(Geography == "0500000US01001", category ==     "2-person families") %>% pull(income_SE) - 4050.456)/4050.456 not less than 0.001
+    ## [1] TRUE
 
 ``` r
 assertthat::assert_that(
@@ -379,9 +398,7 @@ assertthat::assert_that(
 )
 ```
 
-    ## Error in `pull()`:
-    ## Caused by error:
-    ## ! object 'income_lo' not found
+    ## [1] TRUE
 
 ``` r
 assertthat::assert_that(
@@ -393,9 +410,7 @@ assertthat::assert_that(
 )
 ```
 
-    ## Error in `pull()`:
-    ## Caused by error:
-    ## ! object 'income_hi' not found
+    ## [1] TRUE
 
 ``` r
 assertthat::assert_that(
@@ -407,9 +422,7 @@ assertthat::assert_that(
 )
 ```
 
-    ## Error in `pull()`:
-    ## Caused by error:
-    ## ! object 'income_CV' not found
+    ## [1] TRUE
 
 ``` r
 print("Nice!")
@@ -425,11 +438,28 @@ compare population with income.
 ``` r
 ## TODO: Join df_q4 and df_pop by the appropriate column
 
-df_data
+df_data <-
+  inner_join(df_q4, df_pop, by = "Geography")
+
+df_data %>%
+  glimpse()
 ```
 
-    ## Error:
-    ## ! object 'df_data' not found
+    ## Rows: 16,100
+    ## Columns: 13
+    ## $ Geography                <chr> "0500000US01001", "0500000US01001", "0500000U…
+    ## $ geographic_area_name     <chr> "Autauga County, Alabama", "Autauga County, A…
+    ## $ category                 <chr> "2-person families", "3-person families", "4-…
+    ## $ income_estimate          <dbl> 64947, 80172, 85455, 88601, 103787, 63975, 79…
+    ## $ income_moe               <dbl> 6663, 14181, 10692, 20739, 12387, 2297, 8851,…
+    ## $ income_SE                <dbl> 4050.456, 8620.669, 6499.696, 12607.295, 7530…
+    ## $ income_lo                <dbl> 54513.717, 57966.629, 68712.892, 56126.761, 8…
+    ## $ income_hi                <dbl> 75380.28, 102377.37, 102197.11, 121075.24, 12…
+    ## $ income_CV                <dbl> 0.06236556, 0.10752718, 0.07605987, 0.1422929…
+    ## $ `Geographic Area Name`   <chr> "Autauga County, Alabama", "Autauga County, A…
+    ## $ population_estimate      <dbl> 55200, 55200, 55200, 55200, 55200, 208107, 20…
+    ## $ `Margin of Error!!Total` <chr> "*****", "*****", "*****", "*****", "*****", …
+    ## $ ...5                     <lgl> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, N…
 
 # Analysis
 
@@ -466,20 +496,38 @@ df_data %>%
   )
 ```
 
-    ## Error:
-    ## ! object 'df_data' not found
+    ## Warning: There was 1 warning in `mutate()`.
+    ## ℹ In argument: `county = fct_reorder(county, income_estimate)`.
+    ## Caused by warning:
+    ## ! `fct_reorder()` removing 2 missing values.
+    ## ℹ Use `.na_rm = TRUE` to silence this message.
+    ## ℹ Use `.na_rm = FALSE` to preserve NAs.
+
+    ## Warning: Removed 2 rows containing missing values or values outside the scale range
+    ## (`geom_point()`).
+
+![](c09-income-assignment_files/figure-gfm/q6-task-1.png)<!-- -->
 
 **Observations**:
 
 - Document your observations here.
-  - (Your response here)
-  - (Your response here)
-  - …
+  - For the counties of Norfolk, Middlesex, Plymouth, Worcester,
+    Hampshire, Essex, Bristol, Barnstable and Hampden, the confidence
+    intervals are small enough that I can say with 99% confidence, the
+    median household income is lowest for 2-person families.
+  - Nantucket and Dukes counties seem to not have data for 6-person
+    families.
 - Can you confidently distinguish between household incomes in Suffolk
   county? Why or why not?
-  - (Your response here)
+  - No. This is because the confidence intervals for each family size
+    all overlap. The real value is within the confidence interval (with
+    99% confidence), so the real value for the median household incomes
+    for each family size in Suffolk county are all be in an overlapping
+    range. Thus it doesn’t support a claim like “the median household
+    income is lowest for 2-person families in Suffolk county”
 - Which counties have the widest confidence intervals?
-  - (Your response here)
+  - Nantucket, Hampshire and Dukes have the widest confidence intervals.
+    The widest family sizes tend to be 5 and 6-person families.
 
 In the next task you’ll investigate the relationship between population
 and uncertainty.
@@ -489,14 +537,35 @@ and uncertainty.
 *Hint*: Remember that standard error is a function of *both* variability
 (e.g. variance) and sample size.
 
+``` r
+df_data %>%
+  ggplot(aes(population_estimate, income_SE)) +
+  geom_point() +
+  scale_y_log10() +
+  scale_x_log10()
+```
+
+    ## Warning: Removed 814 rows containing missing values or values outside the scale range
+    ## (`geom_point()`).
+
+![](c09-income-assignment_files/figure-gfm/q7-task-1.png)<!-- -->
+
 **Observations**:
 
 - What *overall* trend do you see between `SE` and population? Why might
   this trend exist?
-  - (Your response here)
+  - Overall, as population increases, standard error of income
+    decreases. This trend may exist because standard error is calculated
+    by dividing the sample standard deviation (which represents the
+    variance in the sample) by the square root of the sample size. Thus,
+    as sample size increases toward infinity, standard error approaches
+    zero.
 - What does this *overall* trend tell you about the relative ease of
   studying small vs large counties?
-  - (Your response here)
+  - This overall trend tells me that it’s easier to study larger
+    counties because there is less standard error, which means that
+    confidence intervals are narrower, and it becomes easier to
+    distinguish between values.
 
 # Going Further
 
@@ -507,13 +576,82 @@ States: Pose your own question and try to answer it with the data.
 
 ### **q8** Pose your own question about the data. Create a visualization (or table) here, and document your observations.
 
+Question: what are the incomes for the different non-family income
+groups?
+
 ``` r
 ## TODO: Pose and answer your own question about the data
+# Estimate!!Median income (dollars)!!NONFAMILY HOUSEHOLDS!!Nonfamily households!!Female householder
+
+# df_income %>%
+#   glimpse()
+
+df_q8 <-
+  df_income %>%
+  select(
+    Geography,
+    contains("Geographic"),
+    # This will select only the numeric d-person family columns;
+    # it will ignore the annotation columns
+    contains("median") & matches("Nonfamily households") & !contains("Annotation of")
+  ) %>%
+  mutate(across(contains("median"), as.numeric)) %>%
+  ## TODO: Pivot the data, rename the columns
+  pivot_longer(
+    cols = -c("Geography", "Geographic Area Name"),
+    names_pattern = "(Estimate|Margin of Error).*!!NONFAMILY HOUSEHOLDS!!Nonfamily households!!(.*)",
+    names_to = c(".value", "category"),
+  ) %>%
+  rename(
+    income_moe = "Margin of Error",
+    income_estimate = "Estimate",
+    geographic_area_name = "Geographic Area Name"
+  ) %>%
+  mutate(
+    category = fct_reorder(category, income_estimate)
+  )
 ```
+
+    ## Warning: There were 14 warnings in `mutate()`.
+    ## The first warning was:
+    ## ℹ In argument: `across(contains("median"), as.numeric)`.
+    ## Caused by warning:
+    ## ! NAs introduced by coercion
+    ## ℹ Run `dplyr::last_dplyr_warnings()` to see the 13 remaining warnings.
+
+    ## Warning: There was 1 warning in `mutate()`.
+    ## ℹ In argument: `category = fct_reorder(category, income_estimate)`.
+    ## Caused by warning:
+    ## ! `fct_reorder()` removing 7441 missing values.
+    ## ℹ Use `.na_rm = TRUE` to silence this message.
+    ## ℹ Use `.na_rm = FALSE` to preserve NAs.
+
+``` r
+# eda visualization
+df_q8 %>%
+  filter(category != "Female householder", category != "Male householder", category != "NA") %>%
+  ggplot(aes(category, y = income_estimate)) +
+  geom_boxplot() +
+  coord_flip() + 
+  scale_y_log10(trans = "log1p")
+```
+
+    ## Warning: Removed 971 rows containing non-finite outside the scale range
+    ## (`stat_boxplot()`).
+
+![](c09-income-assignment_files/figure-gfm/q8-task-1.png)<!-- -->
 
 **Observations**:
 
-- Document your observations here
+- Nonfamily households not living alone have higher income estimates
+  than households living alone.
+- Female householders have lower incomes than male householders. I’m
+  curious if this is due to the gender pay gap.
+- Male households not living alone have the highest median income, while
+  female households living alone have the lowest.
+- The lowest income is within male householders living alone. This value
+  is much lower than others, so while it’s not visible from this
+  visualization, I wonder what county or counties this value comes from.
 
 Ideas:
 
