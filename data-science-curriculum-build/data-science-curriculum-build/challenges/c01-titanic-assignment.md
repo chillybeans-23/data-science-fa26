@@ -76,16 +76,12 @@ all files uploaded to GitHub.**
 library(tidyverse)
 ```
 
-    ## Warning: package 'tidyverse' was built under R version 4.4.3
-
-    ## Warning: package 'ggplot2' was built under R version 4.4.3
-
     ## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-    ## ✔ dplyr     1.1.4     ✔ readr     2.1.5
-    ## ✔ forcats   1.0.0     ✔ stringr   1.5.1
-    ## ✔ ggplot2   4.0.0     ✔ tibble    3.2.1
-    ## ✔ lubridate 1.9.4     ✔ tidyr     1.3.1
-    ## ✔ purrr     1.0.2     
+    ## ✔ dplyr     1.2.1     ✔ readr     2.2.0
+    ## ✔ forcats   1.0.1     ✔ stringr   1.6.0
+    ## ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+    ## ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+    ## ✔ purrr     1.2.2     
     ## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
     ## ✖ dplyr::filter() masks stats::filter()
     ## ✖ dplyr::lag()    masks stats::lag()
@@ -136,10 +132,12 @@ df_titanic %>% summarize(total = sum(n))
 
 **Observations**:
 
-- From the Wikipedia article, there were 2208 souls aboard, meaning a
-  difference of 7 souls
-- The difference could be accounted for with people who weren’t counted
-  in any of the “buckets” of this dataset, such as infants or stowaways
+- From the Wikipedia article, there were 2207 souls aboard, meaning a
+  difference of 6 souls
+- According to the Wikipedia article, there was some confusion over the
+  passenger list from including people who cancelled their trip at the
+  last minute, and passengers travelling under aliases, which caused
+  double-counting.
 
 ### **q3** Create a plot showing the count of persons who *did* survive, along with aesthetics for `Class` and `Sex`. Document your observations below.
 
