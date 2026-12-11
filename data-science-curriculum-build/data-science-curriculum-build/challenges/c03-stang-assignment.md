@@ -75,16 +75,12 @@ all files uploaded to GitHub.**
 library(tidyverse)
 ```
 
-    ## Warning: package 'tidyverse' was built under R version 4.4.3
-
-    ## Warning: package 'ggplot2' was built under R version 4.4.3
-
     ## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-    ## ✔ dplyr     1.1.4     ✔ readr     2.1.5
-    ## ✔ forcats   1.0.0     ✔ stringr   1.5.1
-    ## ✔ ggplot2   4.0.0     ✔ tibble    3.2.1
-    ## ✔ lubridate 1.9.4     ✔ tidyr     1.3.1
-    ## ✔ purrr     1.0.2     
+    ## ✔ dplyr     1.2.1     ✔ readr     2.2.0
+    ## ✔ forcats   1.0.1     ✔ stringr   1.6.0
+    ## ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+    ## ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+    ## ✔ purrr     1.2.2     
     ## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
     ## ✖ dplyr::filter() masks stats::filter()
     ## ✖ dplyr::lag()    masks stats::lag()
@@ -156,11 +152,11 @@ value for `names_to`.
 ## TASK: Tidy `df_stang`
 df_stang_long <-
   df_stang %>%
-    pivot_longer(
-      cols = c(starts_with("E"), starts_with("nu")),
-      names_to = c(".value", "angle"),
-      names_sep = "_"
-    ) %>%
+  pivot_longer(
+    cols = c(starts_with("E"), starts_with("nu")),
+    names_to = c(".value", "angle"),
+    names_sep = "_"
+  ) %>%
   mutate(angle = as.integer(angle)) %>%
   filter(E >= 0)
 
@@ -232,23 +228,16 @@ print("Very good!")
 ``` r
 ##
 df_stang_long %>%
-  summary()
+summary()
 ```
 
-    ##      thick            alloy               angle          E        
-    ##  Min.   :0.02200   Length:26          Min.   : 0   Min.   : 9900  
-    ##  1st Qu.:0.03200   Class :character   1st Qu.: 0   1st Qu.:10025  
-    ##  Median :0.06400   Mode  :character   Median :45   Median :10400  
-    ##  Mean   :0.05215                      Mean   :45   Mean   :10335  
-    ##  3rd Qu.:0.08100                      3rd Qu.:90   3rd Qu.:10500  
-    ##  Max.   :0.08100                      Max.   :90   Max.   :10700  
-    ##        nu        
-    ##  Min.   :0.3100  
-    ##  1st Qu.:0.3152  
-    ##  Median :0.3215  
-    ##  Mean   :0.3212  
-    ##  3rd Qu.:0.3277  
-    ##  Max.   :0.3310
+    ##      thick               alloy        angle          E               nu        
+    ##  Min.   :0.02200   Length   :26   Min.   : 0   Min.   : 9900   Min.   :0.3100  
+    ##  1st Qu.:0.03200   N.unique : 1   1st Qu.: 0   1st Qu.:10025   1st Qu.:0.3152  
+    ##  Median :0.06400   N.blank  : 0   Median :45   Median :10400   Median :0.3215  
+    ##  Mean   :0.05215   Min.nchar: 7   Mean   :45   Mean   :10335   Mean   :0.3212  
+    ##  3rd Qu.:0.08100   Max.nchar: 7   3rd Qu.:90   3rd Qu.:10500   3rd Qu.:0.3277  
+    ##  Max.   :0.08100                  Max.   :90   Max.   :10700   Max.   :0.3310
 
 ``` r
 df_stang_long %>%
@@ -262,6 +251,22 @@ glimpse()
     ## $ angle <int> 0, 45, 90, 0, 45, 90, 0, 45, 90, 0, 45, 90, 0, 45, 90, 0, 45, 90…
     ## $ E     <dbl> 10600, 10700, 10500, 10600, 10500, 10700, 10400, 10400, 10300, 1…
     ## $ nu    <dbl> 0.321, 0.329, 0.310, 0.323, 0.331, 0.323, 0.329, 0.318, 0.322, 0…
+
+``` r
+df_stang_long %>%
+pull(angle) %>%
+unique()
+```
+
+    ## [1]  0 45 90
+
+``` r
+df_stang_long %>%
+  pull(thick) %>%
+  unique()
+```
+
+    ## [1] 0.022 0.032 0.064 0.081
 
 **Observations**:
 
@@ -295,20 +300,27 @@ glimpse()
 ## TASK: Investigate your question from q1 here
 
 df_stang_long %>%
+  mutate(
+    angle = cut(angle, breaks = 4)
+  ) %>%
+  group_by(angle) %>%
   ggplot(mapping = aes(
-    x = angle,
-    y = E,
-    colour = thick
-  )) + geom_point()
+    angle,
+    E
+  )) + 
+  geom_boxplot()
 ```
 
 ![](c03-stang-assignment_files/figure-gfm/q3-task-1.png)<!-- -->
 
 **Observations**:
 
-- For the tests with smaller thickness, there is no noticable difference
-  in E with respect to angle. However, the 0.081 thick tests have lower
-  E at non-zero angles
+- The medians of E across all angles are similar, however, the 1st and
+  4th quartiles are narrower for angle 45 than angle 0 and 90.
+- I cannot answer my question with this data set. I would need
+  additional information of more datapoints (to see possible trends). I
+  think there may also be confounding factors, such as thickness. I
+  would want to control for these confounds.
 
 ### **q4** Consider the following statement:
 
