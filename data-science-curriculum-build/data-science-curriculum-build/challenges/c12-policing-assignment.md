@@ -565,6 +565,13 @@ fit_q8 %>% tidy()
   terms in the model?
   - the probability of being arrested for each race is reordered to
     black, white then hispanic, in order of increasing probability.
+    However, subject_raceblack has a p-value of 0.058, which is lower
+    than the typical threshold of a significant p-value being considered
+    as smaller than 0.05. Thus, the subject_raceblack coefficient is not
+    statistically significant. This lack of statistical significance is
+    also shown because the confidence interval created with the
+    calculated standard error overlaps zero, indicating that the
+    coefficient is not distinguishable from zero.
 - What does the *finding of contraband* tell us about the stop? What
   does it *not* tell us about the stop?
   - Finding contraband tells us that they conducted some sort of search
